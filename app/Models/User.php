@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'nik',
+        'name',
+        'email',
+        'no_telepon',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'domisili_kecamatan',
+        'domisili_kelurahan',
+        'alamat',
+        'profesi',
+        'kategori_kerja',
+        'status_profesi_lain',
+        'profesi_lain',
+        'password',
+        'role',
+        'bidang'
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the user's role with a default value.
+     */
+    public function getRoleAttribute($value)
+    {
+        if (empty($value)) {
+            return 'user';
+        }
+        
+        return $value;
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+        'password' => 'hashed',
+        'status_profesi_lain' => 'boolean',
+    ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($user) {
+            // Assign default 'user' role to new registrations
+            $user->assignRole('user');
+        });
+
+        static::saving(function ($user) {
+            if (in_array($user->role, ['super_admin', 'admin']) && empty($user->email)) {
+                throw new \Exception('Email is required for Super Admin and Admin roles.');
+            }
+        });
+    }
+
+    public function calculateAge()
+    {
+        return now()->diffInYears($this->tanggal_lahir);
+    }
+
+    public function isUsiaKerja()
+    {
+        $age = $this->calculateAge();
+        return $age >= 15 && $age <= 64;
+    }
+
+    public function isAngkatanKerja()
+    {
+        return $this->isUsiaKerja() && 
+               !in_array($this->profesi, ['IRT', 'Mahasiswa', 'Siswa']);
+    }
+
+    public function profilAngkatanKerja()
+    {
+        return $this->hasOne(ProfilAngkatanKerja::class);
+    }
+
+    public function superAdminData()
+    {
+        return $this->hasOne(SuperAdmin::class);
+    }
+
+    public function adminData()
+    {
+        return $this->hasOne(Admin::class);
+    }
+
+    // Add relationships from SuperAdmin and Admin models
+    public function admins()
+    {
+        return $this->hasMany(User::class, 'role', 'admin');
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function beritas()
+    {
+        return $this->hasMany(Berita::class);
+    }
+
+    public function informasiLowongan()
+    {
+        return $this->hasMany(InformasiLowongan::class);
+    }
+
+    // Scope untuk mendapatkan data berdasarkan kategori kerja
+    public function scopeByKategoriKerja($query, $kategori)
+    {
+        return $query->where('kategori_kerja', $kategori);
+    }
+
+    // Scope untuk mendapatkan data dalam usia kerja (15-64 tahun)
+    public function scopeUsiaKerja($query)
+    {
+        return $query->whereRaw('EXTRACT(YEAR FROM AGE(tanggal_lahir)) >= 15')
+                    ->whereRaw('EXTRACT(YEAR FROM AGE(tanggal_lahir)) <= 64');
+    }
+
+    public static function getStatistikPerWilayah()
+    {
+        return app(UserStatisticsService::class)->getPerWilayah();
+    }
+
+    public static function getStatistikKeseluruhan()
+    {
+        return app(UserStatisticsService::class)->getKeseluruhan();
+    }
+
+    public function logout()
+    {
+        auth()->logout();
+        return redirect('/');
+    }
+}

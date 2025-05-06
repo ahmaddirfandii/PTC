@@ -1,0 +1,58 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\KuesionerController;
+use Illuminate\Support\Facades\Route;
+
+// Public routes
+Route::get('/', [WelcomeController::class, 'index'])->name('home');
+Route::get('/login', [AuthController::class, 'login'])->name('login');
+Route::post('/login', [AuthController::class, 'authenticate'])->name('authenticate');
+Route::get('/register', [AuthController::class, 'register'])->name('register');
+Route::post('/register', [AuthController::class, 'store'])->name('store');
+
+// Authenticated routes
+Route::middleware(['auth'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Status pekerjaan routes
+    Route::get('/status-pekerjaan', [AuthController::class, 'statusPekerjaan'])->name('status-pekerjaan');
+    Route::post('/status-pekerjaan', [AuthController::class, 'updateStatusPekerjaan'])->name('update-status-pekerjaan');
+
+    // Profesi lain routes
+    Route::get('/profesi-lain', [AuthController::class, 'profesiLain'])->name('profesi-lain');
+    Route::post('/profesi-lain', [AuthController::class, 'updateProfesiLain'])->name('update-profesi-lain');
+
+    // Kuesioner routes
+    Route::post('/kuesioner', [KuesionerController::class, 'store'])->name('kuesioner.store');
+});
+
+// Bidang routes
+Route::get('/bidang/penempatan-pelatihan', function () {
+    return view('bidang.penempatan-pelatihan');
+})->name('bidang.penempatan-pelatihan');
+
+Route::get('/bidang/hubungan-industrial', function () {
+    return view('bidang.hubungan-industrial');
+})->name('bidang.hubungan-industrial');
+
+Route::get('/bidang/koperasi-usaha-mikro', function () {
+    return view('bidang.koperasi-usaha-mikro');
+})->name('bidang.koperasi-usaha-mikro');
+
+Route::get('/bidang/uptd-balai-latihan-kerja', function () {
+    return view('bidang.uptd-balai-latihan-kerja');
+})->name('bidang.uptd-balai-latihan-kerja');
+
+Route::middleware(['role:super_admin'])->group(function () {
+    // Routes for Super Admin
+    Route::get('/super-admin/dashboard', [SuperAdminController::class, 'index'])->name('super-admin.dashboard');
+});
+
+Route::middleware(['role:admin'])->group(function () {
+    // Routes for Admin
+    Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
+});
