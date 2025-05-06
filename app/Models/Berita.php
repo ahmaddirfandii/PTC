@@ -4,12 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Spatie\MediaLibrary\HasMedia;
-use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Berita extends Model implements HasMedia
+
+class Berita extends Model
 {
-    use HasFactory, InteractsWithMedia;
+    use HasFactory;
 
     protected $fillable = [
         'judul',
@@ -17,6 +16,8 @@ class Berita extends Model implements HasMedia
         'tanggal',
         'penulis',
         'admin_id',
+        'gambar',
+        'gambar_path',
     ];
 
     protected $casts = [
@@ -27,4 +28,24 @@ class Berita extends Model implements HasMedia
     {
         return $this->belongsTo(Admin::class);
     }
+
+    public function getCleanDescriptionAttribute()
+    {
+        // Hapus semua tag HTML kecuali yang diperbolehkan
+        $allowedTags = '<b><i><u><strong><em><br><p><a><img><ul><ol><li>';
+        $clean = strip_tags($this->deskripsi, $allowedTags);
+        
+        // Hapus spasi berlebih
+        $clean = preg_replace('/\s+/', ' ', $clean);
+        
+        // Hapus karakter aneh
+        $clean = preg_replace('/[^\x{0020}-\x{007E}\x{00A0}-\x{00FF}]/u', '', $clean);
+        
+        // Hapus tag kosong
+        $clean = preg_replace('/<([a-z][a-z0-9]*)\s*[^>]*?\/>/i', '', $clean);
+        
+        return $clean;
+    }
+
+
 } 

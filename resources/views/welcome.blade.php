@@ -124,11 +124,13 @@
                 <div id="berita-carousel" class="relative w-full h-96 overflow-hidden rounded-lg">
                     @foreach($beritaUtama as $berita)
                         <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out" style="display: none;">
-                            <img src="{{ $berita->gambar }}" alt="{{ $berita->judul }}" class="w-full h-full object-cover">
+                            <img src="{{ $berita->gambar ? asset('storage/' . $berita->gambar) : asset('images/default-image.png') }}" alt="{{ $berita->judul }}" class="w-full h-full object-cover">
                             <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
                             <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
                                 <h3 class="text-3xl font-bold">{{ $berita->judul }}</h3>
-                                <p class="mt-2 text-lg">{{ Str::limit($berita->deskripsi, 150) }}</p>
+                                <div class="mt-2 text-lg" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                    {!! Str::limit($berita->clean_description, 150) !!}
+                                </div>
                             </div>
                         </div>
                     @endforeach

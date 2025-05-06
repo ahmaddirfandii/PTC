@@ -1,0 +1,34 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+class AddGambarToBeritasTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('beritas', function (Blueprint $table) {
+            $table->string('gambar')->nullable()->after('penulis');
+            $table->string('gambar_path')->nullable()->after('gambar');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('beritas', function (Blueprint $table) {
+            $table->dropColumn('gambar');
+            $table->dropColumn('gambar_path');
+        });
+    }
+}

@@ -8,7 +8,7 @@ use Filament\Resources\Pages\CreateRecord;
 class CreateUser extends CreateRecord
 {
 
-    protected static string $resource = UserResource::class;
+    protected static string $resource = 'App\Filament\Resources\UserResource';
 
     public static function route(string $path): \Filament\Resources\Pages\PageRegistration
     {

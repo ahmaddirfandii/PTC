@@ -9,16 +9,21 @@ use App\Models\Berita;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Components\Section;
+use Filament\Forms\Components\Card;
+use Filament\Forms\Components\Grid;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\FileUpload;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\BadgeColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Actions\EditAction;
 use Filament\Tables\Actions\DeleteAction;
@@ -28,7 +33,7 @@ use Filament\Tables\Actions\BulkActionGroup;
 use Filament\Tables\Actions\DeleteBulkAction;
 use Filament\Tables\Actions\ForceDeleteBulkAction;
 use Filament\Tables\Actions\RestoreBulkAction;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class BeritaResource extends Resource
@@ -65,43 +70,93 @@ class BeritaResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\Section::make('Informasi Berita')
+                Card::make()
                     ->schema([
-                        Forms\Components\TextInput::make('judul')
-                            ->label('Judul Berita')
-                            ->required()
-                            ->maxLength(255),
-                        Forms\Components\Textarea::make('deskripsi')
+                        Grid::make(2)
+                            ->schema([
+                                TextInput::make('judul')
+                                    ->label('Judul Berita')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Masukkan judul berita'),
+                                
+                                DatePicker::make('tanggal')
+                                    ->label('Tanggal')
+                                    ->required()
+                                    ->default(now())
+                                    ->maxDate(now())
+                                    ->displayFormat('d/m/Y'),
+                                
+                                TextInput::make('penulis')
+                                    ->label('Penulis')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Nama penulis'),
+                                
+                                TextInput::make('views')
+                                    ->label('Jumlah Views')
+                                    ->numeric()
+                                    ->default(0)
+                                    ->disabled(),
+                            ]),
+                        
+                        FileUpload::make('gambar')
+                            ->label('Gambar Berita')
+                            ->image()
+                            ->imageEditor()
+                            ->disk('public')
+                            ->directory('berita')
+                            ->maxSize(2048)
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->preserveFilenames()
+                            ->columnSpanFull()
+                            ->helperText('Upload gambar dengan rasio 16:9. Ukuran maksimal 2MB.'),
+                            
+                        RichEditor::make('deskripsi')
                             ->label('Deskripsi')
                             ->required()
+                            ->toolbarButtons([
+                                'bold',
+                                'italic',
+                                'underline',
+                                'strike',
+                                'bulletList',
+                                'orderedList',
+                                'link',
+                                'blockquote',
+                                'codeBlock',
+                                'h2',
+                                'h3',
+                            ])
                             ->columnSpanFull()
-                            ->maxLength(65535),
-                        Forms\Components\DatePicker::make('tanggal')
-                            ->label('Tanggal')
-                            ->required()
-                            ->maxDate(now()),
-                        Forms\Components\TextInput::make('penulis')
-                            ->label('Penulis')
-                            ->required()
-                            ->maxLength(255),
-                        Forms\Components\TextInput::make('views')
-                            ->label('Jumlah Views')
-                            ->numeric()
-                            ->default(0)
-                            ->disabled(),
+                            ->maxLength(65535)
+                            ->placeholder('Isi konten berita'),
                     ])
-                    ->columns(2),
-            ]);
+                    ->columns(1),
+            ])
+            ->statePath('data');
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
+                ImageColumn::make('gambar')
+                    ->label('Gambar')
+                    ->circular(false)
+                    ->square()
+                    ->size(60)
+                    ->extraImgAttributes(['class' => 'object-cover'])
+                    ->getStateUsing(function ($record) {
+                        return $record->gambar 
+                            ? asset('storage/' . $record->gambar)
+                            : asset('images/default-image.png');
+                    }),
                 TextColumn::make('judul')
                     ->label('Judul')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->limit(50),
                 TextColumn::make('penulis')
                     ->label('Penulis')
                     ->searchable()
@@ -113,6 +168,26 @@ class BeritaResource extends Resource
                 TextColumn::make('views')
                     ->label('Views')
                     ->sortable(),
+                TextColumn::make('deskripsi')
+                    ->label('Deskripsi')
+                    ->searchable()
+                    ->formatStateUsing(function (string $state): string {
+                        // Hapus semua tag HTML kecuali yang diperbolehkan
+                        $allowedTags = '<b><i><u><strong><em><br><p><a><img><ul><ol><li>';
+                        $clean = strip_tags($state, $allowedTags);
+                        
+                        // Hapus spasi berlebih
+                        $clean = preg_replace('/\s+/', ' ', $clean);
+                        
+                        // Hapus karakter aneh
+                        $clean = preg_replace('/[^\x{0020}-\x{007E}\x{00A0}-\x{00FF}]/u', '', $clean);
+                        
+                        // Hapus tag kosong
+                        $clean = preg_replace('/<([a-z][a-z0-9]*)\s*[^>]*?\/>/i', '', $clean);
+                        
+                        return $clean;
+                    })
+                    ->limit(100),
                 TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime('d M Y H:i')
@@ -124,6 +199,7 @@ class BeritaResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 SelectFilter::make('penulis')
                     ->label('Penulis')
@@ -132,9 +208,23 @@ class BeritaResource extends Resource
                             ->distinct()
                             ->pluck('penulis', 'penulis')
                     ),
-                SelectFilter::make('tanggal')
-                    ->label('Tanggal')
-                    ->date(),
+                Filter::make('tanggal')
+                    ->form([
+                        DatePicker::make('tanggal')
+                            ->label('Tanggal')
+                    ])
+                    ->query(function (EloquentBuilder $query, array $data): EloquentBuilder {
+                        try {
+                            return $query->when(
+                                $data['tanggal'] ?? null,
+                                fn (EloquentBuilder $query, $date): EloquentBuilder => $query->whereDate('tanggal', $date),
+                            );
+                        } catch (\Exception $e) {
+                            // Log error jika terjadi masalah
+                            \Illuminate\Support\Facades\Log::error('Error in BeritaResource filter: ' . $e->getMessage());
+                            return $query;
+                        }
+                    }),
             ])
             ->actions([
                 EditAction::make(),
