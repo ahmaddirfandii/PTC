@@ -14,4 +14,14 @@ class CreateUser extends CreateRecord
     {
         return parent::route($path);
     }
+    
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+    
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return 'User berhasil dibuat';
+    }
 }

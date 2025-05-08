@@ -19,6 +19,13 @@ class KuesionerController extends Controller
             'minat_luar_negeri' => 'nullable|boolean',
         ]);
 
+        // Handle the boolean field
+        if (isset($validatedData['minat_luar_negeri'])) {
+            $validatedData['minat_luar_negeri'] = (bool)$validatedData['minat_luar_negeri'];
+        } else {
+            $validatedData['minat_luar_negeri'] = false;
+        }
+
         $validatedData['user_id'] = Auth::id();
 
         $kuesioner = Kuesioner::create($validatedData);

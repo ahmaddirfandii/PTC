@@ -17,6 +17,16 @@ class EditUser extends EditRecord
         return parent::route($path);
     }
 
+    protected function getRedirectUrl(): string
+    {
+        return $this->getResource()::getUrl('index');
+    }
+    
+    protected function getSavedNotificationTitle(): ?string
+    {
+        return 'Data user berhasil disimpan';
+    }
+    
     protected function getFormSchema(): array
     {
         return [

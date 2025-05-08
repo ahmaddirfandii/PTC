@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\KuesionerController;
+use App\Http\Controllers\LowonganController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
@@ -28,6 +29,10 @@ Route::middleware(['auth'])->group(function () {
 
     // Kuesioner routes
     Route::post('/kuesioner', [KuesionerController::class, 'store'])->name('kuesioner.store');
+    
+    // Lowongan pekerjaan routes
+    Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan.index');
+    Route::get('/lowongan/{id}', [LowonganController::class, 'show'])->name('lowongan.show');
 });
 
 // Bidang routes

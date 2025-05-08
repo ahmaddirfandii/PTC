@@ -148,8 +148,8 @@ class User extends Authenticatable
     // Scope untuk mendapatkan data dalam usia kerja (15-64 tahun)
     public function scopeUsiaKerja($query)
     {
-        return $query->whereRaw('EXTRACT(YEAR FROM AGE(tanggal_lahir)) >= 15')
-                    ->whereRaw('EXTRACT(YEAR FROM AGE(tanggal_lahir)) <= 64');
+        return $query->whereRaw('TIMESTAMPDIFF(YEAR, tanggal_lahir, CURDATE()) >= 15')
+                     ->whereRaw('TIMESTAMPDIFF(YEAR, tanggal_lahir, CURDATE()) <= 64');
     }
 
     public static function getStatistikPerWilayah()

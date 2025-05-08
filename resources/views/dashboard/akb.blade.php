@@ -23,6 +23,10 @@
                     <p><strong>NIK:</strong> {{ auth()->user()->nik }}</p>
                     <p><strong>Nama:</strong> {{ auth()->user()->name }}</p>
                     <p><strong>Nomor Telepon:</strong> {{ auth()->user()->no_telepon }}</p>
+                    <p><strong>Tempat Lahir:</strong> {{ auth()->user()->tempat_lahir }}</p>
+                    <p><strong>Tanggal Lahir:</strong> {{ auth()->user()->tanggal_lahir }}</p>
+                    <p><strong>Kecamatan Domisili:</strong> {{ auth()->user()->domisili_kecamatan }}</p>
+                    <p><strong>Kelurahan Domisili:</strong> {{ auth()->user()->domisili_kelurahan }}</p>
                     <p><strong>Alamat:</strong> {{ auth()->user()->alamat }}</p>
                     @if(auth()->user()->kuesioner)
                         <p><strong>Minat Bekerja di Luar Negeri:</strong> {{ auth()->user()->kuesioner->minat_luar_negeri ? 'Ya' : 'Tidak' }}</p>
@@ -116,28 +120,36 @@
 
             <!-- Informasi Lowongan -->
             <section id="informasi-lowongan">
-                <h2 class="text-2xl font-bold mb-4">Informasi Lowongan</h2>
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Informasi Lowongan Terbaru</h2>
+                    <a href="{{ route('lowongan.index') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 focus:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition ease-in-out duration-150">
+                        Lihat Semua Lowongan
+                        <svg class="ml-2 -mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                        </svg>
+                    </a>
+                </div>
+                
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($lowongans as $lowongan)
-                        <div class="bg-white p-6 rounded-lg shadow-md">
-                            <h3 class="text-lg font-bold">{{ $lowongan->judul }}</h3>
-                            <p class="text-sm text-gray-600">{{ $lowongan->tanggal->format('d M Y') }}</p>
-                            <p class="mt-2">{{ $lowongan->deskripsi }}</p>
-                            <p class="mt-2 text-sm font-medium text-blue-600">Jenis Lowongan: {{ $lowongan->jenis_lowongan === 'dalam_negeri' ? 'Dalam Negeri' : 'Luar Negeri' }}</p>
+                    @foreach($lowongans->take(3) as $lowongan)
+                        <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                            <div class="flex justify-between items-start">
+                                <h3 class="text-lg font-bold">{{ $lowongan->judul }}</h3>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $lowongan->jenis_lowongan === 'dalam_negeri' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800' }}">
+                                    {{ $lowongan->jenis_lowongan === 'dalam_negeri' ? 'Dalam Negeri' : 'Luar Negeri' }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2">{{ $lowongan->tanggal->format('d M Y') }}</p>
+                            <div class="mt-2 h-24 overflow-hidden text-gray-700">
+                                {!! \Illuminate\Support\Str::limit(strip_tags($lowongan->deskripsi), 120) !!}
+                            </div>
+                            <a href="{{ route('lowongan.show', $lowongan->id) }}" class="mt-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-800">
+                                Selengkapnya →
+                            </a>
                         </div>
                     @endforeach
                 </div>
             </section>
-        @foreach($lowongans as $lowongan)
-            <div class="bg-white p-6 rounded-lg shadow-md">
-                <h3 class="text-lg font-bold">{{ $lowongan->judul }}</h3>
-                <p class="text-sm text-gray-600">{{ $lowongan->tanggal->format('d M Y') }}</p>
-                <p class="mt-2">{{ $lowongan->deskripsi }}</p>
-                <p class="mt-2 text-sm font-medium text-blue-600">Jenis Lowongan: {{ $lowongan->jenis_lowongan === 'dalam_negeri' ? 'Dalam Negeri' : 'Luar Negeri' }}</p>
-            </div>
-        @endforeach
-    </div>
-</section>
         </main>
     </div>
 </div>
