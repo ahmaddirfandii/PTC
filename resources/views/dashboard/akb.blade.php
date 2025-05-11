@@ -107,7 +107,8 @@
                     </div>
 
                     <div class="flex items-center">
-                        <input type="checkbox" name="minat_luar_negeri" id="minat_luar_negeri" class="form-checkbox h-5 w-5 text-blue-600">
+                        <input type="hidden" name="minat_luar_negeri" value="0">
+<input type="checkbox" name="minat_luar_negeri" id="minat_luar_negeri" class="form-checkbox h-5 w-5 text-blue-600" value="1" {{ old('minat_luar_negeri', 0) ? 'checked' : '' }}>
                         <label for="minat_luar_negeri" class="ml-2 text-lg">Apakah Anda tertarik bekerja di luar negeri?</label>
                     </div>
 

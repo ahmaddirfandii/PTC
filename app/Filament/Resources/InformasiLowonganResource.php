@@ -41,7 +41,7 @@ class InformasiLowonganResource extends Resource
     protected static ?string $model = InformasiLowongan::class;
     protected static ?string $navigationIcon = 'heroicon-o-briefcase';
     protected static ?string $navigationGroup = 'Konten';
-    protected static ?string $navigationLabel = 'Informasi Lowongan';
+    protected static ?string $navigationLabel = 'Kelola Informasi Lowongan';
     protected static ?string $pluralLabel = 'Informasi Lowongan';
     protected static ?string $pluralModelLabel = 'Informasi Lowongan';
     protected static ?string $singularLabel = 'Informasi Lowongan';

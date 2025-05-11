@@ -8,6 +8,40 @@ use Illuminate\Database\Eloquent\Model;
 
 class Berita extends Model
 {
+    protected static function boot()
+    {
+        parent::boot();
+        static::created(function ($berita) {
+            \App\Models\ActivityLog::create([
+                'causer_id' => auth()->id(),
+                'causer_role' => optional(auth()->user())->role,
+                'event' => 'created',
+                'subject_type' => 'Berita',
+                'subject_id' => $berita->id,
+                'properties' => json_encode($berita->getAttributes()),
+            ]);
+        });
+        static::updated(function ($berita) {
+            \App\Models\ActivityLog::create([
+                'causer_id' => auth()->id(),
+                'causer_role' => optional(auth()->user())->role,
+                'event' => 'updated',
+                'subject_type' => 'Berita',
+                'subject_id' => $berita->id,
+                'properties' => json_encode($berita->getChanges()),
+            ]);
+        });
+        static::deleted(function ($berita) {
+            \App\Models\ActivityLog::create([
+                'causer_id' => auth()->id(),
+                'causer_role' => optional(auth()->user())->role,
+                'event' => 'deleted',
+                'subject_type' => 'Berita',
+                'subject_id' => $berita->id,
+                'properties' => json_encode($berita->getAttributes()),
+            ]);
+        });
+    }
     use HasFactory;
 
     protected $fillable = [

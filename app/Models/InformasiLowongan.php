@@ -7,6 +7,40 @@ use Illuminate\Database\Eloquent\Model;
 
 class InformasiLowongan extends Model
 {
+    protected static function boot()
+    {
+        parent::boot();
+        static::created(function ($model) {
+            \App\Models\ActivityLog::create([
+                'causer_id' => auth()->id(),
+                'causer_role' => optional(auth()->user())->role,
+                'event' => 'created',
+                'subject_type' => 'InformasiLowongan',
+                'subject_id' => $model->id,
+                'properties' => json_encode($model->getAttributes()),
+            ]);
+        });
+        static::updated(function ($model) {
+            \App\Models\ActivityLog::create([
+                'causer_id' => auth()->id(),
+                'causer_role' => optional(auth()->user())->role,
+                'event' => 'updated',
+                'subject_type' => 'InformasiLowongan',
+                'subject_id' => $model->id,
+                'properties' => json_encode($model->getChanges()),
+            ]);
+        });
+        static::deleted(function ($model) {
+            \App\Models\ActivityLog::create([
+                'causer_id' => auth()->id(),
+                'causer_role' => optional(auth()->user())->role,
+                'event' => 'deleted',
+                'subject_type' => 'InformasiLowongan',
+                'subject_id' => $model->id,
+                'properties' => json_encode($model->getAttributes()),
+            ]);
+        });
+    }
     use HasFactory;
 
     protected $table = 'informasi_lowongan';

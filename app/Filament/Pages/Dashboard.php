@@ -3,7 +3,6 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Widgets\EmploymentChart;
-use App\Filament\Widgets\HighchartsAKBPersebaran;
 use Filament\Pages\Dashboard as BaseDashboard;
 
 class Dashboard extends BaseDashboard
@@ -12,8 +11,10 @@ class Dashboard extends BaseDashboard
     protected function getHeaderWidgets(): array
     {
         return [
-            HighchartsAKBPersebaran::class,
             EmploymentChart::class,
+            UserEducationChart::class,
+            UserRegistrationTrendChart::class,
+            TopUserSkillsChart::class,
         ];
     }
 }

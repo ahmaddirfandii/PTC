@@ -41,7 +41,7 @@ class BeritaResource extends Resource
     protected static ?string $model = Berita::class;
     protected static ?string $navigationIcon = 'heroicon-o-newspaper';
     protected static ?string $navigationGroup = 'Konten';
-    protected static ?string $navigationLabel = 'Berita';
+    protected static ?string $navigationLabel = 'Kelola Berita';
     protected static ?string $pluralLabel = 'Berita';
     protected static ?string $pluralModelLabel = 'Berita';
     protected static ?string $singularLabel = 'Berita';

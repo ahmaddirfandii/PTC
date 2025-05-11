@@ -37,7 +37,7 @@ class UserResource extends Resource
     protected static ?string $model = 'App\Models\User';
     protected static ?string $navigationIcon = 'heroicon-o-user-group';
     protected static ?string $navigationGroup = 'Pengaturan';
-    protected static ?string $navigationLabel = 'Pengguna';
+    protected static ?string $navigationLabel = 'Kelola Pengguna';
     protected static ?string $pluralLabel = 'Pengguna';
     protected static ?string $pluralModelLabel = 'Pengguna';
     protected static ?string $singularLabel = 'Pengguna';

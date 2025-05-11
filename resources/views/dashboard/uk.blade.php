@@ -108,7 +108,8 @@
 
                     <div class="mt-6">
                         <label class="block text-lg font-medium text-gray-700 mb-2">
-                            <input type="checkbox" name="minat_luar_negeri" value="1" class="mr-2">
+                            <input type="hidden" name="minat_luar_negeri" value="0">
+<input type="checkbox" name="minat_luar_negeri" value="1" class="mr-2" {{ old('minat_luar_negeri', 0) ? 'checked' : '' }}>
                             Apakah Anda tertarik bekerja di luar negeri?
                         </label>
                     </div>

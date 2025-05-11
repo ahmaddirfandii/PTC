@@ -6,6 +6,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\KuesionerController;
 use App\Http\Controllers\LowonganController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Middleware\RedirectIfRoleMismatch;
 
 // Public routes
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
@@ -15,7 +16,8 @@ Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'store'])->name('store');
 
 // Authenticated routes
-Route::middleware(['auth'])->group(function () {
+
+Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -36,6 +38,10 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Bidang routes
+Route::get('/bidang/sekretariat', function () {
+    return view('bidang.sekretariat');
+})->name('bidang.sekretariat');
+
 Route::get('/bidang/penempatan-pelatihan', function () {
     return view('bidang.penempatan-pelatihan');
 })->name('bidang.penempatan-pelatihan');
@@ -52,12 +58,12 @@ Route::get('/bidang/uptd-balai-latihan-kerja', function () {
     return view('bidang.uptd-balai-latihan-kerja');
 })->name('bidang.uptd-balai-latihan-kerja');
 
-Route::middleware(['role:super_admin'])->group(function () {
+Route::middleware(['auth', RedirectIfRoleMismatch::class . ':super_admin'])->group(function () {
     // Routes for Super Admin
     Route::get('/super-admin/dashboard', [SuperAdminController::class, 'index'])->name('super-admin.dashboard');
 });
 
-Route::middleware(['role:admin'])->group(function () {
+Route::middleware(['auth', RedirectIfRoleMismatch::class . ':admin'])->group(function () {
     // Routes for Admin
     Route::get('/admin/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
 });

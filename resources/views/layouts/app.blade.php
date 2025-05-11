@@ -120,6 +120,7 @@
                             <li class="relative group inline-block">
                                 <a href="#" class="nav-link text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md">Bidang<span class="nav-line"></span></a>
                                 <ul class="absolute hidden group-hover:block bg-white shadow-lg rounded-md mt-2 w-48">
+                                    <li class="px-4 py-2 hover:bg-blue-100"><a href="/bidang/sekretariat" class="text-gray-700">Sekretariat</a></li>
                                     <li class="px-4 py-2 hover:bg-blue-100"><a href="/bidang/penempatan-pelatihan" class="text-gray-700">Bidang Penempatan dan Pelatihan</a></li>
                                     <li class="px-4 py-2 hover:bg-blue-100"><a href="/bidang/hubungan-industrial" class="text-gray-700">Bidang Hubungan Industrial</a></li>
                                     <li class="px-4 py-2 hover:bg-blue-100"><a href="/bidang/koperasi-usaha-mikro" class="text-gray-700">Bidang Koperasi dan Usaha Mikro</a></li>
