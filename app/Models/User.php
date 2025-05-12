@@ -167,6 +167,11 @@ class User extends Authenticatable
         return $this->hasMany(InformasiLowongan::class);
     }
 
+    public function kuesioner()
+    {
+        return $this->hasOne(Kuesioner::class);
+    }
+
     // Scope untuk mendapatkan data berdasarkan kategori kerja
     public function scopeByKategoriKerja($query, $kategori)
     {

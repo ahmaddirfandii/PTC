@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BeritaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\KuesionerController;
@@ -10,16 +11,30 @@ use App\Http\Middleware\RedirectIfRoleMismatch;
 
 // Public routes
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
+Route::get('/berita/{id}', [BeritaController::class, 'show'])->name('berita.show');
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/login', [AuthController::class, 'authenticate'])->name('authenticate');
 Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'store'])->name('store');
 
+// API untuk modal lowongan (public)
+Route::get('/api/lowongan/{id}', [LowonganController::class, 'show']);
+
 // Authenticated routes
 
-Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(function () {
+// Route dashboard yang akan mengarahkan berdasarkan role
+Route::middleware(['auth'])->group(function () {
+    Route::get('/dashboard', function() {
+        if (auth()->user()->hasRole('admin') || auth()->user()->hasRole('super_admin')) {
+            return redirect('/admin');
+        } else {
+            return app()->make(DashboardController::class)->index();
+        }
+    })->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+});
+
+Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(function () {
 
     // Status pekerjaan routes
     Route::get('/status-pekerjaan', [AuthController::class, 'statusPekerjaan'])->name('status-pekerjaan');

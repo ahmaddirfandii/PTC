@@ -156,16 +156,18 @@
             <!-- Berita Utama (Kiri) -->
             <div class="lg:col-span-2 relative">
                 <div id="berita-carousel" class="relative w-full h-96 overflow-hidden rounded-lg">
-                    @foreach($beritaUtama as $berita)
-                        <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out" style="display: none;">
-                            <img src="{{ $berita->gambar ? asset('storage/' . $berita->gambar) : asset('images/default-image.png') }}" alt="{{ $berita->judul }}" class="w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
-                            <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
-                                <h3 class="text-3xl font-bold">{{ $berita->judul }}</h3>
-                                <div class="mt-2 text-lg" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
-                                    {!! Str::limit($berita->clean_description, 150) !!}
+                    @foreach($beritaUtama as $index => $berita)
+                        <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out" style="display: {{ $loop->first ? 'block' : 'none' }};">
+                            <a href="{{ route('berita.show', $berita->id) }}" class="block h-full">
+                                <img src="{{ $berita->gambar ? asset('storage/' . $berita->gambar) : asset('images/default-image.png') }}" alt="{{ $berita->judul }}" class="w-full h-full object-cover">
+                                <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
+                                <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                                    <h3 class="text-3xl font-bold">{{ $berita->judul }}</h3>
+                                    <div class="mt-2 text-lg" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
+                                        {!! Str::limit($berita->clean_description, 150) !!}
+                                    </div>
                                 </div>
-                            </div>
+                            </a>
                         </div>
                     @endforeach
                 </div>
@@ -175,11 +177,11 @@
             <div class="lg:col-span-1">
                 <div class="overflow-y-auto max-h-96 space-y-4">
                     @foreach($beritaPopuler as $berita)
-                        <div class="bg-white shadow-md rounded-md p-4">
-                            <h3 class="text-lg font-bold">{{ $berita->judul }}</h3>
+                        <a href="{{ route('berita.show', $berita->id) }}" class="block bg-white shadow-md rounded-md p-4 hover:shadow-lg transition-shadow duration-200">
+                            <h3 class="text-lg font-bold hover:text-blue-600">{{ $berita->judul }}</h3>
                             <p class="text-sm text-gray-600">{{ $berita->tanggal->format('d M Y') }}</p>
-                            <p class="text-sm mt-2">{{ Str::limit($berita->deskripsi, 100) }}</p>
-                        </div>
+                            <p class="text-sm mt-2 text-gray-700">{{ Str::limit($berita->deskripsi, 100) }}</p>
+                        </a>
                     @endforeach
                 </div>
             </div>
@@ -187,35 +189,14 @@
     </div>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const slides = document.querySelectorAll('#berita-carousel > div');
-        let currentIndex = 0;
-
-        function showSlide(index) {
-            slides.forEach((slide, i) => {
-                slide.style.display = i === index ? 'block' : 'none';
-            });
-        }
-
-        function nextSlide() {
-            currentIndex = (currentIndex + 1) % slides.length;
-            showSlide(currentIndex);
-        }
-
-        showSlide(currentIndex);
-        setInterval(nextSlide, 5000);
-    });
-</script>
-
 <!-- Layanan Section -->
-<div id="layanan" class="py-12 bg-gray-50">
+<div id="layanan" class="py-16 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="lg:text-center">
-            <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+        <div class="text-center">
+            <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
                 Layanan Kami
             </h2>
-            <p class="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+            <p class="mt-3 max-w-2xl mx-auto text-xl text-gray-500">
                 Berbagai layanan ketenagakerjaan yang disediakan oleh Dinas Tenaga Kerja Kota Parepare
             </p>
         </div>
@@ -223,48 +204,69 @@
         <div class="mt-10">
             <div class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-3">
                 <!-- Layanan 1 -->
-                <div class="relative group">
-                    <div class="relative bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
-                        <div class="w-12 h-12 rounded-lg flex items-center justify-center bg-blue-600 text-white mb-6">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Pendataan Angkatan Kerja</h3>
-                        <p class="text-gray-600">
-                            Sistem pendataan angkatan kerja yang akurat dan terstruktur untuk perencanaan kebijakan.
-                        </p>
+                <div class="group relative overflow-hidden bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 text-white mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
                     </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">Pencatatan Tenaga Kerja</h3>
+                    <p class="text-gray-600 leading-relaxed">Pendaftaran dan pembaruan data tenaga kerja serta pencatatan pengalaman kerja.</p>
                 </div>
 
                 <!-- Layanan 2 -->
-                <div class="relative group">
-                    <div class="relative bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
-                        <div class="w-12 h-12 rounded-lg flex items-center justify-center bg-blue-600 text-white mb-6">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Informasi Lowongan</h3>
-                        <p class="text-gray-600">
-                            Akses informasi lowongan pekerjaan dalam negeri maupun luar negeri yang terpercaya.
-                        </p>
+                <div class="group relative overflow-hidden bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-green-500 to-green-600 text-white mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
                     </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-green-600 transition-colors">Informasi Lowongan</h3>
+                    <p class="text-gray-600 leading-relaxed">Informasi terbaru tentang lowongan pekerjaan dari berbagai sektor industri.</p>
                 </div>
 
                 <!-- Layanan 3 -->
-                <div class="relative group">
-                    <div class="relative bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition-all duration-300">
-                        <div class="w-12 h-12 rounded-lg flex items-center justify-center bg-blue-600 text-white mb-6">
-                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                            </svg>
-                        </div>
-                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Pencari Kerja</h3>
-                        <p class="text-gray-600">
-                            Layanan registrasi dan informasi untuk pencari kerja dengan sistem yang terintegrasi.
-                        </p>
+                <div class="group relative overflow-hidden bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-yellow-500 to-yellow-600 text-white mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
                     </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-yellow-600 transition-colors">Pelatihan Kerja</h3>
+                    <p class="text-gray-600 leading-relaxed">Program pelatihan untuk meningkatkan keterampilan dan kompetensi tenaga kerja.</p>
+                </div>
+
+                <!-- Layanan 4 -->
+                <div class="group relative overflow-hidden bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-purple-500 to-purple-600 text-white mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-purple-600 transition-colors">Bursa Kerja</h3>
+                    <p class="text-gray-600 leading-relaxed">Fasilitas untuk mempertemukan pencari kerja dengan perusahaan yang membutuhkan tenaga kerja.</p>
+                </div>
+
+                <!-- Layanan 5 -->
+                <div class="group relative overflow-hidden bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-red-500 to-red-600 text-white mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-red-600 transition-colors">Konsultasi Hukum</h3>
+                    <p class="text-gray-600 leading-relaxed">Layanan konsultasi terkait permasalahan hukum ketenagakerjaan.</p>
+                </div>
+
+                <!-- Layanan 6 -->
+                <div class="group relative overflow-hidden bg-white p-6 rounded-xl shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 border border-gray-100">
+                    <div class="w-14 h-14 rounded-xl flex items-center justify-center bg-gradient-to-br from-indigo-500 to-indigo-600 text-white mb-6 group-hover:scale-110 transition-transform duration-300">
+                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-indigo-600 transition-colors">Informasi Ketenagakerjaan</h3>
+                    <p class="text-gray-600 leading-relaxed">Berbagai informasi terkait kebijakan dan program ketenagakerjaan terbaru.</p>
                 </div>
             </div>
         </div>
@@ -280,6 +282,8 @@
             </h2>
             <p class="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
                 Dinas Tenaga Kerja Kota Parepare berkomitmen untuk meningkatkan kualitas tenaga kerja dan mengembangkan ketenagakerjaan
+            </p>
+        </div>
         <div class="mt-10">
             <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
                 <!-- Visi & Misi -->
@@ -361,25 +365,34 @@
                 </div>
             </div>
         </div>
-
+    </div>
+</div>
 
 <!-- Hubungi Kami Section -->
-<div id="hubungi" class="py-12 bg-gray-50">
+<div id="hubungi" class="py-16 bg-gray-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="lg:text-center">
-            <h2 class="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
+        <div class="text-center">
+            <h2 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
                 Hubungi Kami
             </h2>
-            <p class="mt-4 max-w-2xl text-xl text-gray-500 lg:mx-auto">
+            <p class="mt-3 max-w-2xl mx-auto text-xl text-gray-500">
                 Jangan ragu untuk menghubungi kami jika Anda memiliki pertanyaan
             </p>
         </div>
 
-        <div class="mt-10">
-            <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
+        <div class="mt-12">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <!-- Informasi Kontak -->
-                <div class="bg-white rounded-lg shadow-lg p-6">
-                    <h3 class="text-xl font-bold text-blue-800 mb-6 flex items-center gap-2"><svg class="h-7 w-7 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 01-8 0 4 4 0 018 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v7m0 0H9m3 0h3" /></svg>Informasi Kontak</h3>
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 border border-gray-100">
+                    <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+                            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 01-8 0 4 4 0 018 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14v7m0 0H9m3 0h3" />
+                            </svg>
+                        </div>
+                        <span>Informasi Kontak</span>
+                    </h3>
 <dl class="space-y-7">
     <!-- Email -->
     <div class="flex flex-row items-start gap-4">
@@ -421,12 +434,23 @@
         </div>
     </div>
 </dl>
-                    </dl>
                 </div>
 
                 <!-- Peta -->
-                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-                    <div class="h-96">
+                <div class="bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100">
+                    <div class="p-6 bg-white border-b border-gray-100">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2 flex items-center gap-2">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-green-500 to-green-600 text-white">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            <span>Lokasi Kami</span>
+                        </h3>
+                        <p class="text-gray-600">Jl. Jend. Ahmad Yani No. 45, Kota Parepare, Sulawesi Selatan</p>
+                    </div>
+                    <div class="h-80">
                         <iframe class="w-full h-full" frameborder="0" scrolling="no" marginheight="0" marginwidth="0"
     src="https://www.google.com/maps?q=XJ8J%2B85%20Tiro%20Sompe,%20Parepare,%20South%20Sulawesi&output=embed"
     allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
@@ -550,4 +574,13 @@
     }
 </style>
 @endpush
+
+<!-- Close all opened divs from the content section -->
+</div>
+</div>
+</main>
+</div>
+</div>
+</div>
+
 @endsection

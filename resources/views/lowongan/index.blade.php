@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-gray-50 pt-20 pb-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-7xl mx-auto">
         <div class="text-center mb-12">
             <h1 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">
@@ -16,7 +16,7 @@
         <div class="bg-white rounded-xl shadow-md p-6 mb-8 border border-gray-100">
             <div class="space-y-4">
                 <h3 class="text-lg font-medium text-gray-700">Filter Lowongan</h3>
-                <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex flex-col md:flex-row gap-4 flex-wrap">
                     <!-- Search Input -->
                     <div class="w-full md:flex-1 relative">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -27,21 +27,62 @@
                         <input 
                             type="text" 
                             id="searchJudul" 
-                            placeholder="Cari berdasarkan judul lowongan..." 
-                            class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
+                            placeholder="Cari berdasarkan judul atau posisi..." 
+                            class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg text-sm text-gray-800 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
                         >
                     </div>
                     
-                    <!-- Filter Dropdown -->
-                    <div class="w-full md:w-64">
+                    <!-- Filter Jenis Lowongan -->
+                    <div class="w-full md:w-48">
                         <div class="relative">
                             <select 
                                 id="filterJenisLowongan" 
-                                class="appearance-none block w-full bg-white border border-gray-300 rounded-lg pl-4 pr-10 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
+                                class="appearance-none block w-full bg-white border border-gray-300 rounded-lg pl-4 pr-10 py-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
                             >
-                                <option value="">Semua Jenis Lowongan</option>
+                                <option value="">Semua Jenis</option>
                                 <option value="dalam_negeri">Dalam Negeri</option>
                                 <option value="luar_negeri">Luar Negeri</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filter Jenis Pekerjaan -->
+                    <div class="w-full md:w-48">
+                        <div class="relative">
+                            <select 
+                                id="filterJenisPekerjaan" 
+                                class="appearance-none block w-full bg-white border border-gray-300 rounded-lg pl-4 pr-10 py-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
+                            >
+                                <option value="">Jenis Pekerjaan</option>
+                                <option value="penuh_waktu">Penuh Waktu</option>
+                                <option value="paruh_waktu">Paruh Waktu</option>
+                                <option value="magang">Magang</option>
+                                <option value="kontrak">Kontrak</option>
+                                <option value="freelance">Freelance</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filter Status -->
+                    <div class="w-full md:w-48">
+                        <div class="relative">
+                            <select 
+                                id="filterStatus" 
+                                class="appearance-none block w-full bg-white border border-gray-300 rounded-lg pl-4 pr-10 py-3 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-150 ease-in-out"
+                            >
+                                <option value="">Semua Status</option>
+                                <option value="aktif">Aktif</option>
+                                <option value="tidak_aktif">Tidak Aktif</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
                                 <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -77,62 +118,37 @@
         <!-- Grid Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($lowongans as $lowongan)
-                <div class="bg-white overflow-hidden rounded-lg shadow-lg transition-all duration-300 hover:shadow-xl hover:-translate-y-1 h-full flex flex-col">
-                    <div class="p-6 flex-1">
-                        <div class="flex justify-between items-start">
-                            <h3 class="text-xl font-bold text-gray-900 mb-2">{{ $lowongan->judul }}</h3>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $lowongan->jenis_lowongan === 'dalam_negeri' ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800' }}">
-                                {{ $lowongan->jenis_lowongan === 'dalam_negeri' ? 'Dalam Negeri' : 'Luar Negeri' }}
-                            </span>
-                        </div>
-                        
-                        <div class="mt-2 flex items-center text-sm text-gray-500">
-                            <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
-                            </svg>
-                            <span>{{ $lowongan->tanggal->format('d M Y') }}</span>
-                        </div>
-                        
-                        <div class="mt-4 flex-grow">
-                            <div class="text-gray-700 h-24 overflow-hidden line-clamp-4">
-                                {!! \Illuminate\Support\Str::limit(strip_tags($lowongan->deskripsi), 150) !!}
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
-                        <a href="{{ route('lowongan.show', $lowongan->id) }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                            Lihat Detail
-                            <svg class="ml-2 -mr-1 h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
+                <x-dashboard.lowongan-card :lowongan="$lowongan" />
             @empty
                 <div class="col-span-full py-12 text-center">
                     <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
                     </svg>
-                    <h3 class="mt-2 text-sm font-medium text-gray-900">Tidak ada lowongan</h3>
+                    <h2 class="mt-2 text-lg font-medium text-gray-900">Tidak ada lowongan</h2>
                     <p class="mt-1 text-sm text-gray-500">Belum ada lowongan pekerjaan yang tersedia saat ini.</p>
                 </div>
             @endforelse
         </div>
         
-        <!-- Pagination - Only add if needed -->
-        {{-- @if($lowongans->hasPages())
-        <div class="mt-8">
+        <!-- Pagination -->
+        @if($lowongans->hasPages())
+        <div class="mt-8 flex justify-center">
             {{ $lowongans->links() }}
         </div>
-        @endif --}}
+        @endif
     </div>
 </div>
 
+<!-- Lowongan Detail Modal -->
+<x-modal.lowongan-detail id="lowonganDetailModal" />
+
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         const filterJenisLowongan = document.getElementById('filterJenisLowongan');
+        const filterJenisPekerjaan = document.getElementById('filterJenisPekerjaan');
+        const filterStatus = document.getElementById('filterStatus');
         const searchJudul = document.getElementById('searchJudul');
         const resetFilterBtn = document.getElementById('resetFilter');
         const cards = document.querySelectorAll('.grid > div');
@@ -141,29 +157,65 @@
         
         function filterCards() {
             const jenisFilter = filterJenisLowongan.value.toLowerCase();
+            const jenisPekerjaanFilter = filterJenisPekerjaan ? filterJenisPekerjaan.value.toLowerCase() : '';
+            const statusFilter = filterStatus ? filterStatus.value.toLowerCase() : '';
             const searchTerm = searchJudul.value.toLowerCase();
             
             // Apply filtering
             let visibleCount = 0;
             cards.forEach(card => {
-                const jenisText = card.querySelector('.rounded-full').textContent.trim().toLowerCase();
-                const judulText = card.querySelector('h3').textContent.toLowerCase();
+                // Cari semua elemen yang diperlukan untuk filter (dengan pemeriksaan null)
+                const jenisElements = card.querySelectorAll('.rounded-full');
+                const judulEl = card.querySelector('h3');
+                const posisiEl = card.querySelector('h3 + div'); // Elemen posisi biasanya berada setelah judul
                 
-                const jenisMatch = jenisFilter === '' || jenisText.includes(jenisFilter === 'dalam_negeri' ? 'dalam negeri' : 'luar negeri');
-                const searchMatch = searchTerm === '' || judulText.includes(searchTerm);
+                // Default nilai jika elemen tidak ditemukan
+                let jenisLowonganText = '';
+                let jenisPekerjaanText = '';
+                let statusText = '';
+                const judulText = judulEl ? judulEl.textContent.trim().toLowerCase() : '';
+                const posisiText = posisiEl ? posisiEl.textContent.trim().toLowerCase() : '';
                 
-                const shouldShow = jenisMatch && searchMatch;
+                // Dapatkan teks dari semua label badge
+                jenisElements.forEach(el => {
+                    const text = el.textContent.trim().toLowerCase();
+                    if (text.includes('dalam negeri') || text.includes('luar negeri')) {
+                        jenisLowonganText = text;
+                    } else if (text.includes('aktif') || text.includes('tidak aktif')) {
+                        statusText = text;
+                    } else if (text.includes('penuh waktu') || text.includes('paruh waktu') || 
+                              text.includes('magang') || text.includes('kontrak') || 
+                              text.includes('freelance')) {
+                        jenisPekerjaanText = text;
+                    }
+                });
+                
+                // Cek kecocokan filter
+                const jenisMatch = jenisFilter === '' || 
+                                   (jenisLowonganText.includes(jenisFilter === 'dalam_negeri' ? 'dalam negeri' : 'luar negeri'));
+                                   
+                const jenisPekerjaanMatch = jenisPekerjaanFilter === '' || 
+                                           (jenisPekerjaanText.includes(jenisPekerjaanFilter.replace('_', ' ')));
+                                           
+                const statusMatch = statusFilter === '' || 
+                                    (statusText.includes(statusFilter === 'aktif' ? 'aktif' : 'tidak aktif'));
+                                    
+                const searchMatch = searchTerm === '' || 
+                                    judulText.includes(searchTerm) || 
+                                    posisiText.includes(searchTerm);
+                
+                const shouldShow = jenisMatch && jenisPekerjaanMatch && statusMatch && searchMatch;
                 card.style.display = shouldShow ? '' : 'none';
                 if (shouldShow) visibleCount++;
             });
             
             // Update active filters display
-            updateActiveFilters(jenisFilter, searchTerm);
+            updateActiveFilters(jenisFilter, jenisPekerjaanFilter, statusFilter, searchTerm);
             
             // Show no results message if needed
             const noResultsMessage = document.getElementById('noResultsMessage');
             if (noResultsMessage) {
-                if (visibleCount === 0 && (jenisFilter !== '' || searchTerm !== '')) {
+                if (visibleCount === 0 && (jenisFilter !== '' || jenisPekerjaanFilter !== '' || statusFilter !== '' || searchTerm !== '')) {
                     noResultsMessage.classList.remove('hidden');
                 } else {
                     noResultsMessage.classList.add('hidden');
@@ -171,7 +223,7 @@
             }
         }
         
-        function updateActiveFilters(jenisFilter, searchTerm) {
+        function updateActiveFilters(jenisFilter, jenisPekerjaanFilter, statusFilter, searchTerm) {
             // Clear existing filter tags
             filterTags.innerHTML = '';
             
@@ -187,10 +239,37 @@
                 });
             }
             
+            // Add jenis pekerjaan filter tag if active
+            if (jenisPekerjaanFilter !== '') {
+                hasActiveFilters = true;
+                const jenisPekerjaanLabels = {
+                    'penuh_waktu': 'Penuh Waktu',
+                    'paruh_waktu': 'Paruh Waktu',
+                    'magang': 'Magang',
+                    'kontrak': 'Kontrak',
+                    'freelance': 'Freelance'
+                };
+                const jenisPekerjaanLabel = jenisPekerjaanLabels[jenisPekerjaanFilter] || jenisPekerjaanFilter;
+                addFilterTag('Pekerjaan: ' + jenisPekerjaanLabel, () => {
+                    filterJenisPekerjaan.value = '';
+                    filterCards();
+                });
+            }
+            
+            // Add status filter tag if active
+            if (statusFilter !== '') {
+                hasActiveFilters = true;
+                const statusLabel = statusFilter === 'aktif' ? 'Aktif' : 'Tidak Aktif';
+                addFilterTag('Status: ' + statusLabel, () => {
+                    filterStatus.value = '';
+                    filterCards();
+                });
+            }
+            
             // Add search term filter tag if active
             if (searchTerm !== '') {
                 hasActiveFilters = true;
-                addFilterTag('Judul: ' + searchTerm, () => {
+                addFilterTag('Cari: ' + searchTerm, () => {
                     searchJudul.value = '';
                     filterCards();
                 });
@@ -225,6 +304,8 @@
         // Reset all filters
         function resetFilters() {
             filterJenisLowongan.value = '';
+            if (filterJenisPekerjaan) filterJenisPekerjaan.value = '';
+            if (filterStatus) filterStatus.value = '';
             searchJudul.value = '';
             filterCards();
             activeFilters.classList.add('hidden');
@@ -238,11 +319,41 @@
         
         // Add event listeners
         filterJenisLowongan.addEventListener('change', filterCards);
+        if (filterJenisPekerjaan) filterJenisPekerjaan.addEventListener('change', filterCards);
+        if (filterStatus) filterStatus.addEventListener('change', filterCards);
         searchJudul.addEventListener('input', filterCards);
         resetFilterBtn.addEventListener('click', resetFilters);
         
         // Initialize
         filterCards();
+    });
+</script>
+<script>
+    // Alpine.js - Modal handling
+    document.addEventListener('alpine:init', () => {
+        // Set up a global lowongan detail modal
+        const modal = document.getElementById('lowonganDetailModal');
+        if (modal) {
+            window.lowonganModal = Alpine.store('lowonganModal', {
+                open: false,
+                lowonganId: null,
+                lowongan: null,
+                isLoading: false,
+                relatedJobs: [],
+            });
+        }
+    });
+    
+    // Listen for the show-lowongan-detail event
+    document.addEventListener('show-lowongan-detail', (event) => {
+        const lowonganId = event.detail.id;
+        if (lowonganId && typeof Alpine !== 'undefined') {
+            // Get the Alpine.js component instance
+            const modalComponent = Alpine.$data(document.getElementById('lowonganDetailModal'));
+            if (modalComponent && typeof modalComponent.showLowongan === 'function') {
+                modalComponent.showLowongan(lowonganId);
+            }
+        }
     });
 </script>
 @endpush

@@ -6,6 +6,7 @@ use App\Filament\Resources\InformasiLowonganResource\Pages\ListInformasiLowongan
 use App\Filament\Resources\InformasiLowonganResource\Pages\CreateInformasiLowongan;
 use App\Filament\Resources\InformasiLowonganResource\Pages\EditInformasiLowongan;
 use App\Models\InformasiLowongan;
+use Illuminate\Support\Collection;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Components\Card;
@@ -70,7 +71,7 @@ class InformasiLowonganResource extends Resource
     {
         return $form
             ->schema([
-                Card::make()
+                Section::make('Informasi Dasar Lowongan')
                     ->schema([
                         Grid::make(2)
                             ->schema([
@@ -78,27 +79,107 @@ class InformasiLowonganResource extends Resource
                                     ->label('Judul Lowongan')
                                     ->required()
                                     ->maxLength(255)
-                                    ->placeholder('Masukkan judul lowongan'),
+                                    ->placeholder('Masukkan judul lowongan')
+                                    ->helperText('Judul singkat dan jelas tentang posisi yang ditawarkan'),
                                 
-                                DatePicker::make('tanggal')
-                                    ->label('Tanggal')
+                                TextInput::make('perusahaan')
+                                    ->label('Perusahaan / Instansi')
                                     ->required()
-                                    ->default(now())
-                                    ->maxDate(now())
-                                    ->displayFormat('d/m/Y'),
+                                    ->maxLength(255)
+                                    ->placeholder('Nama perusahaan atau instansi')
+                                    ->helperText('Nama perusahaan atau instansi yang membuka lowongan'),
+                                
+                                TextInput::make('posisi')
+                                    ->label('Posisi / Jabatan')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Admin, Programmer, Marketing')
+                                    ->helperText('Jabatan yang ditawarkan dalam lowongan'),
+                                
+                                TextInput::make('lokasi')
+                                    ->label('Lokasi Penempatan')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Kota/kabupaten tempat bekerja')
+                                    ->helperText('Lokasi tempat kerja/penempatan'),
                                 
                                 Select::make('jenis_lowongan')
-                                    ->label('Jenis Lowongan')
+                                    ->label('Wilayah Penempatan')
                                     ->required()
                                     ->options([
                                         'dalam_negeri' => 'Dalam Negeri',
                                         'luar_negeri' => 'Luar Negeri',
                                     ])
-                                    ->default('dalam_negeri'),
+                                    ->default('dalam_negeri')
+                                    ->helperText('Apakah lowongan untuk dalam atau luar negeri'),
+                                
+                                Select::make('jenis_pekerjaan')
+                                    ->label('Jenis Pekerjaan')
+                                    ->required()
+                                    ->options([
+                                        'penuh_waktu' => 'Penuh Waktu (Full Time)',
+                                        'paruh_waktu' => 'Paruh Waktu (Part Time)',
+                                        'magang' => 'Magang (Internship)',
+                                        'kontrak' => 'Kontrak',
+                                        'freelance' => 'Freelance',
+                                    ])
+                                    ->default('penuh_waktu')
+                                    ->helperText('Jenis kontrak pekerjaan yang ditawarkan'),
+                                
+                                TextInput::make('gaji')
+                                    ->label('Gaji (Opsional)')
+                                    ->maxLength(255)
+                                    ->placeholder('Contoh: Rp3.000.000 - Rp5.000.000')
+                                    ->helperText('Rentang atau minimal gaji yang ditawarkan (opsional)'),
+                                
+                                Select::make('status')
+                                    ->label('Status Lowongan')
+                                    ->required()
+                                    ->options([
+                                        'aktif' => 'Aktif',
+                                        'ditutup' => 'Ditutup',
+                                    ])
+                                    ->default('aktif')
+                                    ->helperText('Status lowongan untuk keperluan filtering'),
                             ]),
-                            
+                    ])
+                    ->collapsible(),
+
+                Section::make('Detail & Persyaratan')
+                    ->schema([
+                        Grid::make(2)
+                            ->schema([
+                                DatePicker::make('tanggal')
+                                    ->label('Tanggal Posting')
+                                    ->required()
+                                    ->default(now())
+                                    ->maxDate(now())
+                                    ->displayFormat('d/m/Y')
+                                    ->helperText('Tanggal lowongan diposting'),
+                                
+                                DatePicker::make('batas_pendaftaran')
+                                    ->label('Batas Akhir Pendaftaran')
+                                    ->required()
+                                    ->minDate(now())
+                                    ->displayFormat('d/m/Y')
+                                    ->helperText('Tanggal terakhir pengiriman lamaran'),
+                                
+                                TextInput::make('link_pendaftaran')
+                                    ->label('Link Pendaftaran')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->placeholder('Email, URL Google Form, atau link portal rekrutmen')
+                                    ->helperText('URL atau email untuk mengirim lamaran'),
+                                
+                                TextInput::make('kontak')
+                                    ->label('Nomor Kontak / Narahubung (Opsional)')
+                                    ->maxLength(255)
+                                    ->placeholder('Nomor telepon atau kontak narahubung')
+                                    ->helperText('Untuk pertanyaan lebih lanjut dari pelamar'),
+                            ]),
+                        
                         RichEditor::make('deskripsi')
-                            ->label('Deskripsi')
+                            ->label('Deskripsi Pekerjaan')
                             ->required()
                             ->toolbarButtons([
                                 'bold',
@@ -109,10 +190,37 @@ class InformasiLowonganResource extends Resource
                                 'link',
                             ])
                             ->columnSpanFull()
-                            ->maxLength(65535)
-                            ->placeholder('Deskripsi lowongan pekerjaan'),
+                            ->placeholder('Uraian detail tentang pekerjaan dan tanggung jawab'),
+                        
+                        RichEditor::make('kualifikasi')
+                            ->label('Kualifikasi / Persyaratan')
+                            ->required()
+                            ->toolbarButtons([
+                                'bold',
+                                'italic',
+                                'underline',
+                                'bulletList',
+                                'orderedList',
+                                'link',
+                            ])
+                            ->columnSpanFull()
+                            ->placeholder('Pendidikan, keahlian, dan pengalaman yang dibutuhkan'),
                     ])
-                    ->columns(1),
+                    ->collapsible(),
+
+                Section::make('Materi Promosi')
+                    ->schema([
+                        Forms\Components\FileUpload::make('poster')
+                            ->label('Unggah Poster / Flyer Lowongan (Opsional)')
+                            ->image()
+                            ->maxSize(2048)
+                            ->directory('lowongan-posters')
+                            ->visibility('public')
+                            ->imagePreviewHeight('250')
+                            ->columnSpanFull()
+                            ->helperText('Format: JPG, PNG, atau PDF. Ukuran maksimal: 2MB'),
+                    ])
+                    ->collapsible(),
             ])
             ->statePath('data');
     }
@@ -122,16 +230,55 @@ class InformasiLowonganResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('judul')
-                    ->label('Judul')
+                    ->label('Judul Lowongan')
                     ->searchable()
                     ->sortable()
-                    ->limit(50),
-                    
-                BadgeColumn::make('jenis_lowongan')
-                    ->label('Jenis Lowongan')
+                    ->limit(50)
+                    ->description(fn (InformasiLowongan $record): string => $record->posisi),
+                
+                TextColumn::make('perusahaan')
+                    ->label('Perusahaan')
+                    ->searchable()
+                    ->sortable(),
+                
+                TextColumn::make('lokasi')
+                    ->label('Lokasi')
+                    ->searchable()
+                    ->sortable(),
+                
+                BadgeColumn::make('status')
+                    ->label('Status')
                     ->colors([
-                        'primary' => fn ($state): bool => $state === 'luar_negeri',
+                        'success' => fn ($state): bool => $state === 'aktif',
+                        'danger' => fn ($state): bool => $state === 'ditutup',
+                    ])
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->sortable(),
+                
+                BadgeColumn::make('jenis_pekerjaan')
+                    ->label('Jenis Pekerjaan')
+                    ->colors([
+                        'primary' => fn ($state): bool => $state === 'penuh_waktu',
+                        'warning' => fn ($state): bool => $state === 'paruh_waktu',
+                        'success' => fn ($state): bool => $state === 'magang',
+                        'danger' => fn ($state): bool => $state === 'kontrak',
+                        'info' => fn ($state): bool => $state === 'freelance',
+                    ])
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'penuh_waktu' => 'Penuh Waktu',
+                        'paruh_waktu' => 'Paruh Waktu',
+                        'magang' => 'Magang',
+                        'kontrak' => 'Kontrak',
+                        'freelance' => 'Freelance',
+                        default => ucfirst($state),
+                    })
+                    ->sortable(),
+                
+                BadgeColumn::make('jenis_lowongan')
+                    ->label('Wilayah')
+                    ->colors([
                         'success' => fn ($state): bool => $state === 'dalam_negeri',
+                        'primary' => fn ($state): bool => $state === 'luar_negeri',
                     ])
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'dalam_negeri' => 'Dalam Negeri',
@@ -139,18 +286,24 @@ class InformasiLowonganResource extends Resource
                         default => $state,
                     })
                     ->sortable(),
-                    
+                
                 TextColumn::make('tanggal')
-                    ->label('Tanggal')
+                    ->label('Tgl. Posting')
                     ->date('d M Y')
                     ->sortable(),
-                    
+                
+                TextColumn::make('batas_pendaftaran')
+                    ->label('Deadline')
+                    ->date('d M Y')
+                    ->sortable()
+                    ->color(fn (InformasiLowongan $record): string => $record->batas_pendaftaran < now() ? 'danger' : 'primary'),
+                
                 TextColumn::make('created_at')
                     ->label('Dibuat')
                     ->dateTime('d M Y H:i')
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
-                    
+                
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
                     ->dateTime('d M Y H:i')
@@ -159,41 +312,136 @@ class InformasiLowonganResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
+                SelectFilter::make('status')
+                    ->label('Status')
+                    ->options([
+                        'aktif' => 'Aktif',
+                        'ditutup' => 'Ditutup',
+                    ]),
+                
                 SelectFilter::make('jenis_lowongan')
-                    ->label('Jenis Lowongan')
+                    ->label('Wilayah Penempatan')
                     ->options([
                         'dalam_negeri' => 'Dalam Negeri',
                         'luar_negeri' => 'Luar Negeri',
                     ]),
-                    
-                Filter::make('tanggal')
+                
+                SelectFilter::make('jenis_pekerjaan')
+                    ->label('Jenis Pekerjaan')
+                    ->options([
+                        'penuh_waktu' => 'Penuh Waktu',
+                        'paruh_waktu' => 'Paruh Waktu',
+                        'magang' => 'Magang',
+                        'kontrak' => 'Kontrak',
+                        'freelance' => 'Freelance',
+                    ]),
+                
+                Filter::make('perusahaan')
                     ->form([
-                        DatePicker::make('tanggal')
-                            ->label('Tanggal')
+                        TextInput::make('perusahaan')
+                            ->label('Perusahaan')
+                            ->placeholder('Cari berdasarkan nama perusahaan')
                     ])
                     ->query(function (EloquentBuilder $query, array $data): EloquentBuilder {
-                        try {
-                            return $query->when(
-                                $data['tanggal'] ?? null,
-                                fn (EloquentBuilder $query, $date): EloquentBuilder => $query->whereDate('tanggal', $date),
-                            );
-                        } catch (\Exception $e) {
-                            Log::error('Error in InformasiLowonganResource filter: ' . $e->getMessage());
-                            return $query;
+                        return $query->when(
+                            $data['perusahaan'] ?? null,
+                            fn (EloquentBuilder $query, $perusahaan): EloquentBuilder => $query->where('perusahaan', 'like', "%{$perusahaan}%"),
+                        );
+                    }),
+                
+                Filter::make('lokasi')
+                    ->form([
+                        TextInput::make('lokasi')
+                            ->label('Lokasi')
+                            ->placeholder('Cari berdasarkan lokasi')
+                    ])
+                    ->query(function (EloquentBuilder $query, array $data): EloquentBuilder {
+                        return $query->when(
+                            $data['lokasi'] ?? null,
+                            fn (EloquentBuilder $query, $lokasi): EloquentBuilder => $query->where('lokasi', 'like', "%{$lokasi}%"),
+                        );
+                    }),
+                
+                // Filter tanggal yang disederhanakan
+                Filter::make('tanggal_posting')
+                    ->label('Filter Tanggal Posting')
+                    ->form([
+                        DatePicker::make('tanggal_posting')
+                            ->label('Tanggal Posting')
+                            ->placeholder('Pilih tanggal posting')
+                            ->displayFormat('d/m/Y'),
+                    ])
+                    ->query(function (EloquentBuilder $query, array $data): EloquentBuilder {
+                        return $query->when(
+                            $data['tanggal_posting'] ?? null,
+                            fn (EloquentBuilder $query, $date): EloquentBuilder => $query->whereDate('tanggal', '=', $date),
+                        );
+                    })
+                    ->indicateUsing(function (array $data): array {
+                        $indicators = [];
+                        
+                        if ($data['tanggal_posting'] ?? null) {
+                            $indicators['tanggal_posting'] = 'Tanggal posting: ' . date('d/m/Y', strtotime($data['tanggal_posting']));
                         }
+                        
+                        return $indicators;
+                    }),
+                
+                Filter::make('batas_pendaftaran')
+                    ->label('Filter Deadline')
+                    ->form([
+                        DatePicker::make('deadline_pelamaran')
+                            ->label('Deadline Pelamaran')
+                            ->placeholder('Pilih tanggal deadline')
+                            ->displayFormat('d/m/Y'),
+                    ])
+                    ->query(function (EloquentBuilder $query, array $data): EloquentBuilder {
+                        return $query->when(
+                            $data['deadline_pelamaran'] ?? null,
+                            fn (EloquentBuilder $query, $date): EloquentBuilder => $query->whereDate('batas_pendaftaran', '=', $date),
+                        );
+                    })
+                    ->indicateUsing(function (array $data): array {
+                        $indicators = [];
+                        
+                        if ($data['deadline_pelamaran'] ?? null) {
+                            $indicators['deadline_pelamaran'] = 'Deadline pelamaran: ' . date('d/m/Y', strtotime($data['deadline_pelamaran']));
+                        }
+                        
+                        return $indicators;
                     }),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make()
+                    ->modalHeading('Detail Informasi Lowongan')
+                    ->modalContent(fn (InformasiLowongan $record) => view(
+                        'filament.resources.informasi-lowongan.view',
+                        ['record' => $record]
+                    )),
                 EditAction::make(),
                 DeleteAction::make(),
-                ForceDeleteAction::make(),
-                RestoreAction::make(),
             ])
             ->bulkActions([
                 BulkActionGroup::make([
+                    Tables\Actions\BulkAction::make('ubah_status_aktif')
+                        ->label('Ubah Status → Aktif')
+                        ->color('success')
+                        ->icon('heroicon-o-check-circle')
+                        ->action(function (Collection $records): void {
+                            foreach ($records as $record) {
+                                $record->update(['status' => 'aktif']);
+                            }
+                        }),
+                    Tables\Actions\BulkAction::make('ubah_status_ditutup')
+                        ->label('Ubah Status → Ditutup')
+                        ->color('danger')
+                        ->icon('heroicon-o-x-circle')
+                        ->action(function (Collection $records): void {
+                            foreach ($records as $record) {
+                                $record->update(['status' => 'ditutup']);
+                            }
+                        }),
                     DeleteBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
-                    RestoreBulkAction::make(),
                 ]),
             ]);
     }

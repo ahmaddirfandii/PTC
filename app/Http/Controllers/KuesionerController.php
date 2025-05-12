@@ -26,13 +26,21 @@ class KuesionerController extends Controller
             $validatedData['minat_luar_negeri'] = false;
         }
 
-        $validatedData['user_id'] = Auth::id();
+        $userId = Auth::id();
+        $validatedData['user_id'] = $userId;
 
-        $kuesioner = Kuesioner::create($validatedData);
+        // Try to find an existing kuesioner for this user
+        $kuesioner = Kuesioner::where('user_id', $userId)->first();
 
-        // Update session data
+        if ($kuesioner) {
+            // Update existing record
+            $kuesioner->update($validatedData);
+        } else {
+            // Create new record
+            $kuesioner = Kuesioner::create($validatedData);
+        }
+
         session(['kuesioner_terisi' => true]);
-        session(['kuesioner_data' => $kuesioner->toArray()]);
 
         return redirect()->route('dashboard')->with('success', 'Kuesioner berhasil disimpan.');
     }

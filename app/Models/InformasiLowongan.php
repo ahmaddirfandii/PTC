@@ -51,10 +51,22 @@ class InformasiLowongan extends Model
         'deskripsi',
         'admin_id',
         'jenis_lowongan', // 'dalam_negeri' atau 'luar_negeri'
+        'perusahaan',
+        'lokasi',
+        'posisi',
+        'gaji',
+        'kualifikasi',
+        'jenis_pekerjaan', // 'penuh_waktu', 'paruh_waktu', 'magang', 'kontrak', 'freelance'
+        'batas_pendaftaran',
+        'link_pendaftaran',
+        'kontak',
+        'poster',
+        'status', // 'aktif' atau 'ditutup'
     ];
 
     protected $casts = [
         'tanggal' => 'date',
+        'batas_pendaftaran' => 'date',
     ];
 
     public function admin()

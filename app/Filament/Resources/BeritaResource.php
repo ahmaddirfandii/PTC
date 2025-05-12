@@ -91,6 +91,9 @@ class BeritaResource extends Resource
                                     ->label('Penulis')
                                     ->required()
                                     ->maxLength(255)
+                                    ->default(fn () => auth()->user()->name)
+                                    ->disabled()
+                                    ->dehydrated()
                                     ->placeholder('Nama penulis'),
                                 
                                 TextInput::make('views')

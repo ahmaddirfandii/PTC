@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+
     <title>{{ config('app.name', 'SIMNAKERPARE') }}</title>
 
     <!-- Fonts -->
@@ -14,6 +15,9 @@
 
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     
     <!-- Custom Styles -->
     <style>
@@ -38,6 +42,8 @@
         .nav-link:hover .nav-line {
             width: 100%;
         }
+        
+
 
         .nav-container {
             display: flex;
@@ -150,6 +156,49 @@
             </div>
         </nav>
 
+        <!-- Notifikasi -->
+        @if(session('success'))
+            <div id="notification" class="fixed top-20 right-4 bg-green-50 border-l-4 border-green-500 text-green-700 p-4 rounded shadow-md z-50 transform transition-transform duration-300 ease-in-out" style="max-width: 24rem;">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium">{{ session('success') }}</p>
+                    </div>
+                    <div class="ml-auto pl-3">
+                        <div class="-mx-1.5 -my-1.5">
+                            <button type="button" onclick="closeNotification()" class="inline-flex text-green-500 hover:text-green-700">
+                                <span class="sr-only">Dismiss</span>
+                                <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                // Otomatis tutup notifikasi setelah 5 detik
+                setTimeout(function() {
+                    closeNotification();
+                }, 5000);
+
+                function closeNotification() {
+                    const notification = document.getElementById('notification');
+                    if (notification) {
+                        notification.classList.add('translate-x-full');
+                        setTimeout(function() {
+                            notification.remove();
+                        }, 300);
+                    }
+                }
+            </script>
+        @endif
+        
         <!-- Page Content -->
         <main>
             @yield('content')
@@ -157,11 +206,19 @@
 
         <!-- Footer -->
         @include('components.footer')
+        
+        <!-- Lowongan Detail Modal -->
+        @if(View::exists('components.modal.lowongan-detail'))
+            <x-modal.lowongan-detail id="lowonganDetailModal" />
+        @endif
     </div>
 
+    <!-- Scripts lainnya -->
+    
     <!-- Scripts -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+
             // Smooth scroll with animation
             document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 anchor.addEventListener('click', function (e) {
@@ -200,6 +257,72 @@
             });
         });
     </script>
+    <!-- Script untuk menangani modal lowongan -->
+    <script>
+        // Fungsi global untuk menampilkan modal lowongan
+        function showLowonganDetail(id) {
+            console.log('Showing lowongan detail for ID:', id);
+            const modalElement = document.getElementById('lowonganDetailModal');
+            
+            if (!modalElement) {
+                console.error('Modal element tidak ditemukan');
+                return;
+            }
+            
+            try {
+                // Coba dapatkan komponen Alpine dari elemen modal
+                if (typeof Alpine !== 'undefined') {
+                    const modalData = Alpine.$data(modalElement);
+                    if (modalData && typeof modalData.showLowongan === 'function') {
+                        // Gunakan fungsi Alpine untuk menampilkan modal
+                        console.log('Menampilkan modal via Alpine.js');
+                        modalData.showLowongan(id);
+                        return;
+                    }
+                }
+                
+                // Fallback: Jika Alpine tidak berfungsi, gunakan fetch API langsung
+                console.log('Fallback: Fetching data & buka modal secara manual');
+                fetch(`/api/lowongan/${id}`)
+                    .then(response => {
+                        if (!response.ok) throw new Error('Gagal mengambil data lowongan');
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Buka modal secara manual dan tampilkan data
+                        const modal = document.getElementById('lowonganDetailModal');
+                        if (modal) {
+                            // Set properti Alpine secara manual (akan muncul jika Alpine ada)
+                            if (typeof Alpine !== 'undefined') {
+                                const modalData = Alpine.$data(modal);
+                                if (modalData) {
+                                    modalData.lowongan = data.lowongan;
+                                    modalData.relatedJobs = data.relatedJobs || [];
+                                    modalData.open = true;
+                                }
+                            }
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Terjadi kesalahan saat memuat detail lowongan.');
+                    });
+            } catch (error) {
+                console.error('Error handling modal:', error);
+            }
+        }
+        
+        // Juga tetap dengarkan event untuk kompatibilitas
+        document.addEventListener('DOMContentLoaded', () => {
+            document.addEventListener('show-lowongan-detail', (event) => {
+                console.log('Event received:', event.detail);
+                if (event.detail && event.detail.id) {
+                    showLowonganDetail(event.detail.id);
+                }
+            });
+        });
+    </script>
+    
     @stack('scripts')
 </body>
 </html>

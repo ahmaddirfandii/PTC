@@ -26,12 +26,23 @@ class DashboardController extends Controller
         };
 
         $kuesioner = $user->kuesioner; // Check if the user has filled the questionnaire
-        $lowongans = InformasiLowongan::orderBy('tanggal', 'desc')->get();
+        $lowongans = InformasiLowongan::where('status', 'aktif')
+            ->orderBy('tanggal', 'desc')
+            ->get();
 
+        // Cek apakah ada sesi notifikasi kuesioner
+        $showKuesionerNotification = session('kuesioner_terisi', false);
+        
+        // Hapus session kuesioner_terisi agar tidak muncul lagi pada refresh berikutnya
+        if ($showKuesionerNotification) {
+            session()->forget('kuesioner_terisi');
+        }
+        
         return view($view, [
             'user' => $user,
             'kuesioner' => $kuesioner,
             'lowongans' => $lowongans,
+            'showKuesionerNotification' => $showKuesionerNotification,
         ]);
     }
 }
