@@ -77,34 +77,44 @@ class User extends Authenticatable
         static::created(function ($user) {
             // Assign default 'user' role to new registrations
             $user->assignRole('user');
-            \App\Models\ActivityLog::create([
-                'causer_id' => auth()->id(),
-                'causer_role' => optional(auth()->user())->role,
-                'event' => 'created',
-                'subject_type' => 'User',
-                'subject_id' => $user->id,
-                'properties' => json_encode($user->getAttributes()),
-            ]);
+            
+            // Only log activity if there's an authenticated user (skip during registration)
+            if (auth()->check()) {
+                \App\Models\ActivityLog::create([
+                    'causer_id' => auth()->id(),
+                    'causer_role' => optional(auth()->user())->role,
+                    'event' => 'created',
+                    'subject_type' => 'User',
+                    'subject_id' => $user->id,
+                    'properties' => json_encode($user->getAttributes()),
+                ]);
+            }
         });
         static::updated(function ($user) {
-            \App\Models\ActivityLog::create([
-                'causer_id' => auth()->id(),
-                'causer_role' => optional(auth()->user())->role,
-                'event' => 'updated',
-                'subject_type' => 'User',
-                'subject_id' => $user->id,
-                'properties' => json_encode($user->getChanges()),
-            ]);
+            // Only log activity if there's an authenticated user
+            if (auth()->check()) {
+                \App\Models\ActivityLog::create([
+                    'causer_id' => auth()->id(),
+                    'causer_role' => optional(auth()->user())->role,
+                    'event' => 'updated',
+                    'subject_type' => 'User',
+                    'subject_id' => $user->id,
+                    'properties' => json_encode($user->getChanges()),
+                ]);
+            }
         });
         static::deleted(function ($user) {
-            \App\Models\ActivityLog::create([
-                'causer_id' => auth()->id(),
-                'causer_role' => optional(auth()->user())->role,
-                'event' => 'deleted',
-                'subject_type' => 'User',
-                'subject_id' => $user->id,
-                'properties' => json_encode($user->getAttributes()),
-            ]);
+            // Only log activity if there's an authenticated user
+            if (auth()->check()) {
+                \App\Models\ActivityLog::create([
+                    'causer_id' => auth()->id(),
+                    'causer_role' => optional(auth()->user())->role,
+                    'event' => 'deleted',
+                    'subject_type' => 'User',
+                    'subject_id' => $user->id,
+                    'properties' => json_encode($user->getAttributes()),
+                ]);
+            }
         });
 
         static::saving(function ($user) {

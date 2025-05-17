@@ -32,7 +32,7 @@ class UserFactory extends Factory
             'alamat' => $this->faker->address(),
             'profesi' => $this->faker->randomElement(['IRT', 'Mahasiswa', 'Siswa', 'Lainnya']),
             'password' => static::$password ??= Hash::make('password'),
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'remember_token' => Str::random(10),
         ];

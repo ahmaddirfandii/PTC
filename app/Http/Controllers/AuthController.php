@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Kuesioner;
 use App\Models\ProfilAngkatanKerja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Carbon\Carbon;
 
@@ -48,42 +50,63 @@ class AuthController extends Controller
 
     public function store(Request $request)
     {
+        // Add custom validation rule for age (15-64 years)
+        $request->validate([
+            'tanggal_lahir' => [
+                'required',
+                'date',
+                function ($attribute, $value, $fail) {
+                    $birthDate = Carbon::parse($value);
+                    $age = $birthDate->age;
+                    
+                    if ($age < 15 || $age > 64) {
+                        $fail('Usia harus antara 15 sampai 64 tahun.');
+                    }
+                },
+            ],
+        ]);
+        
         $validated = $request->validate([
             'nik' => ['required', 'string', 'size:16', 'unique:users'],
             'name' => ['required', 'string', 'max:255'],
-            'no_telepon' => ['required', 'string', 'max:15', 'regex:/^[0-9]+$/'],
+            'email' => ['nullable', 'string', 'email', 'max:255', 'unique:users'],
+            'no_telepon' => [
+                'required', 
+                'string', 
+                'min:11', 
+                'max:14',
+                'regex:/^(\+62|62)?[\s-]?0?8[1-9]{1}\d{1}[\s-]?\d{4}[\s-]?\d{2,5}$/',
+            ],
             'tempat_lahir' => ['required', 'string', 'max:255'],
-            'tanggal_lahir' => ['required', 'date', 'before_or_equal:' . Carbon::now()->subYears(15)->format('Y-m-d')],
+            'tanggal_lahir' => ['required', 'date'],
             'domisili_kecamatan' => ['required', 'string', 'max:255'],
             'domisili_kelurahan' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string'],
-            'profesi' => ['required', 'in:IRT,Mahasiswa,Siswa,Lainnya'],
+            'profesi' => ['required', 'string', 'in:IRT,Mahasiswa,Siswa,Lainnya'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ], [
             'nik.required' => 'NIK harus diisi!',
             'nik.size' => 'NIK harus berjumlah 16 digit!',
-            'nik.unique' => 'NIK sudah digunakan/terdaftar!',
-            'name.required' => 'Nama lengkap harus diisi!',
-            'name.max' => 'Nama lengkap maksimal 255 karakter!',
+            'nik.unique' => 'NIK sudah terdaftar!',
+            'name.required' => 'Nama harus diisi!',
+            'email.email' => 'Format email tidak valid!',
+            'email.unique' => 'Email sudah terdaftar!',
             'no_telepon.required' => 'Nomor telepon harus diisi!',
-            'no_telepon.max' => 'Nomor telepon maksimal 15 digit!',
-            'no_telepon.regex' => 'Nomor telepon hanya boleh berisi angka!',
+            'no_telepon.min' => 'Nomor telepon minimal 11 digit!',
+            'no_telepon.max' => 'Nomor telepon maksimal 14 digit!',
+            'no_telepon.regex' => 'Format nomor telepon tidak valid! Gunakan format nomor Indonesia.',
             'tempat_lahir.required' => 'Tempat lahir harus diisi!',
-            'tempat_lahir.max' => 'Tempat lahir maksimal 255 karakter!',
             'tanggal_lahir.required' => 'Tanggal lahir harus diisi!',
             'tanggal_lahir.date' => 'Format tanggal lahir tidak valid!',
-            'tanggal_lahir.before_or_equal' => 'Usia minimal 15 tahun!',
-            'domisili_kecamatan.required' => 'Kecamatan domisili harus diisi!',
-            'domisili_kelurahan.required' => 'Kelurahan domisili harus diisi!',
+            'domisili_kecamatan.required' => 'Kecamatan harus diisi!',
+            'domisili_kelurahan.required' => 'Kelurahan harus diisi!',
             'alamat.required' => 'Alamat harus diisi!',
-            'profesi.required' => 'Profesi harus dipilih!',
-            'profesi.in' => 'Profesi yang dipilih tidak valid!',
+            'profesi.required' => 'Profesi harus diisi!',
             'password.required' => 'Password harus diisi!',
-            'password.confirmed' => 'Konfirmasi password tidak sesuai!',
-            'password.min' => 'Password minimal 8 karakter!',
+            'password.confirmed' => 'Konfirmasi password tidak cocok!',
         ]);
 
-        $user = User::create([
+        $userCreateData = [
             'nik' => $validated['nik'],
             'name' => $validated['name'],
             'no_telepon' => $validated['no_telepon'],
@@ -94,9 +117,16 @@ class AuthController extends Controller
             'alamat' => $validated['alamat'],
             'profesi' => $validated['profesi'],
             'password' => Hash::make($validated['password']),
-            'kategori_kerja' => 'UK', // Default value
+            'kategori_kerja' => 'BAK', // Default value
             'status_profesi_lain' => false, // Default value
-        ]);
+        ];
+
+        // Only add email if it's not null
+        if (isset($validated['email']) && !empty($validated['email'])) {
+            $userCreateData['email'] = $validated['email'];
+        }
+
+        $user = User::create($userCreateData);
 
         // Assign role 'user' ke user baru
         $user->assignRole('user');
@@ -104,12 +134,8 @@ class AuthController extends Controller
         // Login user setelah registrasi
         Auth::login($user);
 
-        // Redirect berdasarkan profesi yang dipilih
-        if ($validated['profesi'] === 'Lainnya') {
-            return redirect()->route('status-pekerjaan');
-        } else {
-            return redirect()->route('profesi-lain');
-        }
+        // Arahkan ke halaman profesi lain untuk semua user
+        return redirect()->route('profesi-lain');
     }
 
     public function statusPekerjaan()
@@ -125,19 +151,36 @@ class AuthController extends Controller
     public function updateStatusPekerjaan(Request $request)
     {
         $user = Auth::user();
+        $previousKategori = $user->kategori_kerja;
         
         if ($request->input('action') === 'no_job') {
-            // Jika user tidak memiliki pekerjaan
-            $user->kategori_kerja = 'AKTB';
+            // Jika user tidak bekerja
+            // Cek profesi untuk menentukan kategori_kerja
+            if (in_array($user->profesi, ['IRT', 'Mahasiswa', 'Siswa'])) {
+                // Jika profesi adalah IRT, Mahasiswa, atau Siswa, maka termasuk BAK
+                $user->kategori_kerja = 'BAK';
+            } else {
+                // Jika profesi lainnya, maka termasuk AKTB
+                $user->kategori_kerja = 'AKTB';
+            }
+            
             $user->status_profesi_lain = false;
+            $user->profesi_lain = null;
             $user->save();
 
-            // Buat profil angkatan kerja
-            ProfilAngkatanKerja::create([
-                'user_id' => $user->id,
-                'status_pekerjaan' => 'Tidak Bekerja',
-                'profesi_lain' => null,
-            ]);
+            // Hapus data kuesioner jika user berubah menjadi BAK
+            if ($previousKategori !== 'BAK' && $user->kategori_kerja === 'BAK') {
+                $this->deleteKuesionerData($user->id);
+            }
+
+            // Buat profil angkatan kerja jika AKTB
+            if ($user->kategori_kerja === 'AKTB') {
+                ProfilAngkatanKerja::create([
+                    'user_id' => $user->id,
+                    'status_pekerjaan' => 'Tidak Bekerja',
+                    'profesi_lain' => null,
+                ]);
+            }
         } else {
             // Validasi jika user mengisi pekerjaan
             $validated = $request->validate([
@@ -147,7 +190,7 @@ class AuthController extends Controller
                 'pekerjaan.max' => 'Pekerjaan maksimal 255 karakter!',
             ]);
 
-            // Update user
+            // Update user - jika punya pekerjaan, selalu masuk kategori AKB
             $user->kategori_kerja = 'AKB';
             $user->status_profesi_lain = true;
             $user->profesi_lain = $validated['pekerjaan'];
@@ -178,13 +221,27 @@ class AuthController extends Controller
     public function updateProfesiLain(Request $request)
     {
         $user = Auth::user();
+        $previousKategori = $user->kategori_kerja;
         
         if ($request->input('action') === 'no_profession') {
             // Jika user tidak memiliki profesi lain
-            $user->kategori_kerja = 'UK';
+            // Cek profesi untuk menentukan kategori_kerja
+            if (in_array($user->profesi, ['IRT', 'Mahasiswa', 'Siswa'])) {
+                // Jika profesi adalah IRT, Mahasiswa, atau Siswa, maka termasuk BAK
+                $user->kategori_kerja = 'BAK';
+            } else {
+                // Jika profesi lainnya, maka termasuk AKTB
+                $user->kategori_kerja = 'AKTB';
+            }
+            
             $user->status_profesi_lain = false;
             $user->profesi_lain = null;
             $user->save();
+            
+            // Hapus data kuesioner jika user berubah menjadi BAK
+            if ($previousKategori !== 'BAK' && $user->kategori_kerja === 'BAK') {
+                $this->deleteKuesionerData($user->id);
+            }
         } else {
             // Validasi jika user mengisi profesi lain
             $validated = $request->validate([
@@ -194,7 +251,7 @@ class AuthController extends Controller
                 'profesi_lain.max' => 'Profesi lain maksimal 255 karakter!',
             ]);
 
-            // Update user
+            // Update user - jika punya profesi lain, selalu masuk kategori AKB
             $user->kategori_kerja = 'AKB';
             $user->status_profesi_lain = true;
             $user->profesi_lain = $validated['profesi_lain'];
@@ -212,11 +269,74 @@ class AuthController extends Controller
         return redirect()->route('dashboard');
     }
 
+    public function profesiUtama()
+    {
+        // Pastikan user sudah login
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        return view('auth.profesi-utama');
+    }
+
+    public function updateProfesiUtama(Request $request)
+    {
+        $validated = $request->validate([
+            'profesi' => ['required', 'string', 'in:Mahasiswa,Siswa,IRT,Lainnya'],
+        ], [
+            'profesi.required' => 'Profesi utama harus dipilih!',
+            'profesi.in' => 'Profesi utama harus salah satu dari: Mahasiswa, Siswa, IRT, atau Lainnya',
+        ]);
+        
+        $user = Auth::user();
+        $previousKategori = $user->kategori_kerja;
+        $user->profesi = $validated['profesi'];
+        
+        // Cek profesi untuk menentukan kategori_kerja jika tidak memiliki profesi lain
+        if (!$user->status_profesi_lain) {
+            if (in_array($user->profesi, ['IRT', 'Mahasiswa', 'Siswa'])) {
+                // Jika profesi adalah IRT, Mahasiswa, atau Siswa, maka termasuk BAK
+                $user->kategori_kerja = 'BAK';
+            } else {
+                // Jika profesi lainnya, maka termasuk AKTB
+                $user->kategori_kerja = 'AKTB';
+            }
+        }
+        
+        $user->save();
+        
+        // Hapus data kuesioner jika user berubah menjadi BAK
+        if ($previousKategori !== 'BAK' && $user->kategori_kerja === 'BAK') {
+            $this->deleteKuesionerData($user->id);
+        }
+        
+        return redirect()->route('dashboard')->with('success', 'Profesi utama berhasil diperbarui');
+    }
+
+    /**
+     * Helper method to delete kuesioner data for a user
+     */
+    private function deleteKuesionerData($userId)
+    {
+        try {
+            $kuesioner = Kuesioner::where('user_id', $userId)->first();
+            if ($kuesioner) {
+                $kuesioner->delete();
+                Log::info('Kuesioner deleted due to user category change to BAK', ['user_id' => $userId]);
+            }
+        } catch (\Exception $e) {
+            Log::error('Error deleting kuesioner data', [
+                'user_id' => $userId,
+                'error' => $e->getMessage()
+            ]);
+        }
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/');
+        return redirect('/login');
     }
-} 
+}

@@ -50,7 +50,7 @@ class AdminPanelProvider extends PanelProvider
                 Pages\Dashboard::class,
                 \App\Filament\Pages\AKBPersebaranPage::class,
                 \App\Filament\Pages\AKTBPersebaranPage::class,
-                \App\Filament\Pages\UKPersebaranPage::class,
+                \App\Filament\Pages\BAKPersebaranPage::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([

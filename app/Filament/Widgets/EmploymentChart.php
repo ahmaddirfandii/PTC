@@ -37,12 +37,12 @@ class EmploymentChart extends ApexChartWidget
             }
         }
 
-        // Handle UK first
-        if (isset($categoryCounts['UK'])) {
-            $series[] = $categoryCounts['UK'];
-            $labels[] = 'Usia Kerja (UK)';
+        // Handle BAK first
+        if (isset($categoryCounts['BAK'])) {
+            $series[] = $categoryCounts['BAK'];
+            $labels[] = 'Bukan Angkatan Kerja (BAK)';
             $colors[] = $colorPool[$colorIndex++ % count($colorPool)];
-            unset($categoryCounts['UK']);
+            unset($categoryCounts['BAK']);
         }
 
         // Handle AKB and AKTB

@@ -26,6 +26,14 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         <x-dashboard.info-card title="Profesi Utama" iconColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' />">
                             <p class="text-2xl font-bold text-gray-800">{{ auth()->user()->profesi ?: '-' }}</p>
+                            <div class="mt-4">
+                                <a href="{{ route('profesi-utama') }}" class="inline-flex items-center px-4 py-2 border border-green-300 rounded-md shadow-sm text-sm font-medium text-green-700 bg-white hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                    <svg class="-ml-1 mr-2 h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    Ubah Profesi
+                                </a>
+                            </div>
                         </x-dashboard.info-card>
                         
                         <x-dashboard.info-card title="Status Profesi Lain" iconColor="purple" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' />">
@@ -36,6 +44,14 @@
                                     <span class="text-gray-600">Tidak</span>
                                 @endif
                             </p>
+                            <div class="mt-4">
+                                <a href="{{ route('profesi-lain') }}" class="inline-flex items-center px-4 py-2 border border-green-300 rounded-md shadow-sm text-sm font-medium text-green-700 bg-white hover:bg-green-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                    <svg class="-ml-1 mr-2 h-5 w-5 text-green-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    Ubah Status
+                                </a>
+                            </div>
                         </x-dashboard.info-card>
                         
                         <x-dashboard.info-card title="Status Kuesioner" iconColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z' />">
@@ -219,8 +235,22 @@
                     @endif
 
                     <!-- Form Kuesioner (hidden by default) -->
-                    <div id="kuesionerForm" class="border-t border-gray-100 pt-6 mt-4" style="display: none;">
+                    <div id="kuesionerForm" class="border-t border-gray-100 pt-6 mt-4" style="display: {{ old('kk') || session('errors') || session('error') ? 'block' : 'none' }}">
                         <h3 class="text-lg font-medium text-gray-800 mb-4">{{ auth()->user()->kuesioner ? 'Edit Kuesioner' : 'Isi Kuesioner Baru' }}</h3>
+                        @if(session('error'))
+                        <div class="bg-red-50 border-l-4 border-red-500 p-4 mb-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <svg class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                    </svg>
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm text-red-700">{{ session('error') }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
                         
                         <form action="{{ route('kuesioner.store') }}" method="POST" class="space-y-6">
                             @csrf

@@ -13,10 +13,10 @@ class UserStatisticsService
             COUNT(*) as total_penduduk,
             SUM(CASE WHEN kategori_kerja = "AKB" THEN 1 ELSE 0 END) as jumlah_akb,
             SUM(CASE WHEN kategori_kerja = "AKTB" THEN 1 ELSE 0 END) as jumlah_aktb,
-            SUM(CASE WHEN kategori_kerja = "UK" THEN 1 ELSE 0 END) as jumlah_uk,
+            SUM(CASE WHEN kategori_kerja = "BAK" THEN 1 ELSE 0 END) as jumlah_bak,
             ROUND((SUM(CASE WHEN kategori_kerja = "AKB" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_akb,
             ROUND((SUM(CASE WHEN kategori_kerja = "AKTB" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_aktb,
-            ROUND((SUM(CASE WHEN kategori_kerja = "UK" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_uk
+            ROUND((SUM(CASE WHEN kategori_kerja = "BAK" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_bak
         ')
         ->groupBy('alamat')
         ->get();
@@ -28,10 +28,10 @@ class UserStatisticsService
             COUNT(*) as total_penduduk,
             SUM(CASE WHEN kategori_kerja = "AKB" THEN 1 ELSE 0 END) as jumlah_akb,
             SUM(CASE WHEN kategori_kerja = "AKTB" THEN 1 ELSE 0 END) as jumlah_aktb,
-            SUM(CASE WHEN kategori_kerja = "UK" THEN 1 ELSE 0 END) as jumlah_uk,
+            SUM(CASE WHEN kategori_kerja = "BAK" THEN 1 ELSE 0 END) as jumlah_bak,
             ROUND((SUM(CASE WHEN kategori_kerja = "AKB" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_akb,
             ROUND((SUM(CASE WHEN kategori_kerja = "AKTB" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_aktb,
-            ROUND((SUM(CASE WHEN kategori_kerja = "UK" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_uk
+            ROUND((SUM(CASE WHEN kategori_kerja = "BAK" THEN 1 ELSE 0 END) / COUNT(*) * 100), 2) as persentase_bak
         ')
         ->first();
     }

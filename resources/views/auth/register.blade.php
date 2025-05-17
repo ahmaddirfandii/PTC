@@ -163,7 +163,7 @@
                     <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+            <div class="grid grid-cols-1 mt-6">
                 <div class="relative group">
                     <label for="profesi" class="block text-sm font-medium text-gray-700 mb-1">Profesi</label>
                     <div class="relative">
@@ -190,8 +190,6 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-
-                <div> <!-- Empty div for grid spacing --> </div>
             </div>
 
             </div> <!-- Close the first form section div -->
@@ -289,8 +287,7 @@
         ]
     };
 
-    document.getElementById('domisili_kecamatan').addEventListener('change', function() {
-        const selectedKecamatan = this.value;
+    function updateKelurahanDropdown(selectedKecamatan, previousKelurahan = null) {
         const kelurahanSelect = document.getElementById('domisili_kelurahan');
         const kelurahanContainer = document.getElementById('kelurahan-container');
 
@@ -306,11 +303,36 @@
                 const option = document.createElement('option');
                 option.value = kelurahan;
                 option.textContent = kelurahan;
+                
+                // Select the previous kelurahan if it exists and is valid for this kecamatan
+                if (previousKelurahan && kelurahan === previousKelurahan) {
+                    option.selected = true;
+                }
+                
                 kelurahanSelect.appendChild(option);
             });
         } else {
             // Sembunyikan container kelurahan
             kelurahanContainer.style.display = 'none';
+        }
+    }
+
+    document.getElementById('domisili_kecamatan').addEventListener('change', function() {
+        const selectedKecamatan = this.value;
+        updateKelurahanDropdown(selectedKecamatan);
+    });
+
+    // Handle form validation errors
+    document.addEventListener('DOMContentLoaded', function() {
+        const kecamatanSelect = document.getElementById('domisili_kecamatan');
+        const kelurahanSelect = document.getElementById('domisili_kelurahan');
+        const errorElements = document.querySelectorAll('.text-red-500');
+
+        if (errorElements.length > 0 && kecamatanSelect.value) {
+            // Get the previously selected kelurahan value from old input or server-side
+            const oldKelurahan = '{{ old('domisili_kelurahan') }}';
+            
+            updateKelurahanDropdown(kecamatanSelect.value, oldKelurahan);
         }
     });
 </script>

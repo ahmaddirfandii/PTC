@@ -198,9 +198,9 @@ class UserResource extends Resource
                             ->options([
                                 'AKB' => 'Angkatan Kerja Berusaha',
                                 'AKTB' => 'Angkatan Kerja Tidak Berusaha',
-                                'UK' => 'Usia Kerja'
+                                'BAK' => 'Bukan Angkatan Kerja'
                             ])
-                            ->default('UK')
+                            ->default('BAK')
                             ->disabled(fn (Get $get) => $get('profesi') === 'IRT'),
                         Toggle::make('status_profesi_lain')
                             ->label('Status Profesi Lain')
@@ -335,7 +335,7 @@ class UserResource extends Resource
                     ->options([
                         'AKB' => 'Angkatan Kerja Berusaha',
                         'AKTB' => 'Angkatan Kerja Tidak Berusaha',
-                        'UK' => 'Usia Kerja'
+                        'BAK' => 'Bukan Angkatan Kerja'
                     ])
                     ->searchable(),
                 SelectFilter::make('domisili_kecamatan')

@@ -21,8 +21,8 @@ class DashboardController extends Controller
         $view = match($user->kategori_kerja) {
             'AKB' => 'dashboard.akb',
             'AKTB' => 'dashboard.aktb',
-            'UK' => 'dashboard.uk',
-            default => 'dashboard.uk',
+            'BAK' => 'dashboard.bak',
+            default => 'dashboard.bak',
         };
 
         $kuesioner = $user->kuesioner; // Check if the user has filled the questionnaire

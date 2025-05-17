@@ -51,7 +51,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Kelurahan Parepare',
             'alamat' => 'Jl. Disnaker Parepare',
             'profesi' => 'IRT',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'super_admin',
             'bidang' => null
@@ -70,7 +70,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Kelurahan Parepare',
             'alamat' => 'Jl. Disnaker Parepare',
             'profesi' => 'IRT',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'admin',
             'bidang' => 'SEKRETARIAT'
@@ -115,7 +115,7 @@ class RoleSeeder extends Seeder
             'bidang' => null
         ]);
 
-        // User UK (Soreang)
+        // User BAK (Soreang)
         $user = User::create([
             'nik' => '1234567890123460',
             'email' => 'user3@example.com',
@@ -128,7 +128,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Bukit Indah',
             'alamat' => 'Jl. UK',
             'profesi' => 'Siswa',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'user',
             'bidang' => null
@@ -208,7 +208,7 @@ class RoleSeeder extends Seeder
             'bidang' => null
         ]);
 
-        // User UK Tambahan (Soreang)
+        // User BAK Tambahan (Soreang)
         $user = User::create([
             'nik' => '1234567890123465',
             'email' => 'user8@example.com',
@@ -221,7 +221,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Kampung Pisang',
             'alamat' => 'Jl. UK 2',
             'profesi' => 'Siswa',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'user',
             'bidang' => null
@@ -239,7 +239,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Lakessi',
             'alamat' => 'Jl. UK 3',
             'profesi' => 'Siswa',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'user',
             'bidang' => null
@@ -319,7 +319,7 @@ class RoleSeeder extends Seeder
             'bidang' => null
         ]);
 
-        // User UK Tambahan (Ujung)
+        // User BAK Tambahan (Ujung)
         $user = User::create([
             'nik' => '1234567890123471',
             'email' => 'user14@example.com',
@@ -332,7 +332,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Ujung Sabbang',
             'alamat' => 'Jl. UK 4',
             'profesi' => 'Siswa',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'user',
             'bidang' => null
@@ -350,7 +350,7 @@ class RoleSeeder extends Seeder
             'domisili_kelurahan' => 'Labukkang',
             'alamat' => 'Jl. UK 5',
             'profesi' => 'Siswa',
-            'kategori_kerja' => 'UK',
+            'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
             'role' => 'user',
             'bidang' => null

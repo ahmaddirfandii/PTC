@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('domisili_kelurahan');
             $table->text('alamat');
             $table->enum('profesi', ['IRT', 'Mahasiswa', 'Siswa', 'Lainnya']);
-            $table->enum('kategori_kerja', ['AKB', 'AKTB', 'UK'])->default('UK');
+            $table->enum('kategori_kerja', ['AKB', 'AKTB', 'BAK'])->default('BAK');
             $table->boolean('status_profesi_lain')->default(false);
             $table->string('profesi_lain')->nullable();
             $table->enum('role', ['super_admin', 'admin', 'user'])->default('user');

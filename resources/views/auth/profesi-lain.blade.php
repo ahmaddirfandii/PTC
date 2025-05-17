@@ -15,7 +15,7 @@
             @csrf
             <div>
                 <label for="profesi_lain" class="block text-lg font-medium text-gray-700">Profesi Lain</label>
-                <input type="text" name="profesi_lain" id="profesi_lain" class="mt-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-lg px-4 py-3">
+                <input type="text" name="profesi_lain" id="profesi_lain" placeholder="Contoh: Guru, Dokter, Pengusaha, dll." class="mt-2 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-lg px-4 py-3">
                 @error('profesi_lain')
                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                 @enderror

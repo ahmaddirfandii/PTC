@@ -43,6 +43,10 @@ Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(func
     // Profesi lain routes
     Route::get('/profesi-lain', [AuthController::class, 'profesiLain'])->name('profesi-lain');
     Route::post('/profesi-lain', [AuthController::class, 'updateProfesiLain'])->name('update-profesi-lain');
+    
+    // Profesi utama routes
+    Route::get('/profesi-utama', [AuthController::class, 'profesiUtama'])->name('profesi-utama');
+    Route::post('/profesi-utama', [AuthController::class, 'updateProfesiUtama'])->name('update-profesi-utama');
 
     // Kuesioner routes
     Route::post('/kuesioner', [KuesionerController::class, 'store'])->name('kuesioner.store');

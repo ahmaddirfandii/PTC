@@ -128,9 +128,29 @@ class InformasiLowonganResource extends Resource
                                 
                                 TextInput::make('gaji')
                                     ->label('Gaji (Opsional)')
-                                    ->maxLength(255)
-                                    ->placeholder('Contoh: Rp3.000.000 - Rp5.000.000')
-                                    ->helperText('Rentang atau minimal gaji yang ditawarkan (opsional)'),
+                                    ->prefix('Rp')
+                                    ->numeric()
+                                    ->minValue(0) // Prevent negative values
+                                    ->step(1000000) // Increment/decrement by 1 million
+                                    ->placeholder('Masukkan nominal, contoh: 5000000')
+                                    ->helperText('Masukkan hanya angka. Gunakan tombol atas/bawah untuk menambah/mengurangi Rp1.000.000')
+                                    ->afterStateHydrated(function ($state, callable $set) {
+                                        // Remove formatting when editing existing value
+                                        if ($state) {
+                                            // Remove Rp, spaces, periods, and commas
+                                            $numericValue = preg_replace('/[Rp\s\.\,]/', '', $state);
+                                            $set('gaji', $numericValue);
+                                        }
+                                    })
+                                    ->dehydrateStateUsing(function ($state) {
+                                        if (!$state) return null;
+                                        
+                                        // Convert to numeric value
+                                        $numericValue = preg_replace('/[^0-9]/', '', $state);
+                                        
+                                        // Format as Indonesian Rupiah
+                                        return 'Rp' . number_format((int)$numericValue, 0, ',', '.');
+                                    }),
                                 
                                 Select::make('status')
                                     ->label('Status Lowongan')
