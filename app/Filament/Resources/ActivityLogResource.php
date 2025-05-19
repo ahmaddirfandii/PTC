@@ -28,21 +28,50 @@ class ActivityLogResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('created_at')->label('Waktu')->dateTime('d M Y H:i'),
+                TextColumn::make('created_at')
+                    ->label('Waktu')
+                    ->dateTime('d M Y H:i')
+                    ->sortable()
+                    ->searchable()
+                    ->description(fn ($record) => $record->created_at->diffForHumans())
+                    ->tooltip(fn ($record) => $record->created_at->format('l, d F Y H:i:s')),
+
                 TextColumn::make('causer_id')->label('User ID'),
                 BadgeColumn::make('causer_role')->label('Role'),
                 BadgeColumn::make('event')->label('Aksi'),
                 TextColumn::make('subject_type')->label('Tipe Data'),
                 TextColumn::make('subject_id')->label('ID Data'),
                 TextColumn::make('properties')
-    ->label('Detail Perubahan')
-    ->formatStateUsing(fn($state) => strlen($state) > 40 ? substr($state, 0, 40).'...' : $state)
-    ->toggleable()
-    ->extraAttributes(['class' => 'cursor-pointer text-blue-700 underline'])
-    ->action(fn($record) => \Filament\Notifications\Notification::make()
-        ->title('Detail Perubahan')
-        ->body('<pre style="white-space:pre-wrap;word-break:break-all">'.e(json_encode(json_decode($record->properties), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)).'</pre>')
-        ->send()),
+                    ->label('Detail Perubahan')
+                    ->formatStateUsing(function ($state) {
+                        if (is_array($state)) {
+                            $state = json_encode($state);
+                        }
+                        return strlen($state) > 40 ? substr($state, 0, 40).'...' : $state;
+                    })
+                    ->toggleable()
+                    ->extraAttributes(['class' => 'cursor-pointer text-blue-700 underline'])
+                    ->action(function ($record) {
+                        $properties = $record->properties;
+                        
+                        if (is_string($properties)) {
+                            $properties = json_decode($properties, true) ?? [];
+                        }
+                        
+                        $formatted = json_encode($properties, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        
+                        \Filament\Notifications\Notification::make()
+                            ->title('Detail Perubahan')
+                            ->body(
+                                '<div class="space-y-2">' .
+                                    '<div class="font-semibold">Aksi: ' . ucfirst($record->event) . '</div>' .
+                                    '<pre class="mt-2 p-3 bg-gray-100 rounded overflow-auto text-sm">' . 
+                                        e($formatted) . 
+                                    '</pre>' .
+                                '</div>'
+                            )
+                            ->send();
+                    }),
             ])
             ->filters([
                 SelectFilter::make('causer_role')->options([

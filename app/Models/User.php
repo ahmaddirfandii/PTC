@@ -8,6 +8,7 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use App\Models\Pengaduan;
 
 class User extends Authenticatable
 {
@@ -46,6 +47,16 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+
+    /**
+     * Get all of the pengaduan for the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function pengaduan()
+    {
+        return $this->hasMany(Pengaduan::class);
+    }
 
     /**
      * Get the user's role with a default value.

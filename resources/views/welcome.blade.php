@@ -31,12 +31,42 @@
             </main>
         </div>
 
-        <!-- Walikota Section -->
-        <div class="relative flex justify-center items-center">
-            <div class="bg-white shadow-md rounded-md p-8 w-120 animate-fadeInUp">
-                <img src="/images/walikota.jpg" alt="Walikota" class="w-full h-70 object-cover rounded-md mb-4">
-                <h3 class="text-xl font-bold">Walikota dan Wakil Walikota Parepare</h3>
-                <p class="text-sm text-gray-600">Teks dinamis yang dapat diubah oleh Admin sesuai situasi.</p>
+        <!-- Foto Pejabat Section -->
+        <div class="relative h-full flex items-center justify-center p-4">
+            <!-- Container Utama -->
+            <div class="relative w-full max-w-md">
+                <!-- Kepala Dinas (Utama) -->
+                <div class="bg-white shadow-2xl rounded-xl p-6 transform transition-all duration-300 hover:shadow-3xl">
+                    <div class="relative overflow-hidden rounded-lg mb-4" style="padding-top: 125%;">
+                        <img 
+                            src="/images/kadisnaker.jpg?t=<?= time() ?>" 
+                            alt="Kepala Dinas Tenaga Kerja" 
+                            class="absolute top-0 left-0 w-full h-full object-cover rounded-lg"
+                            onerror="this.src='https://via.placeholder.com/400x500?text=Kadisnakertrans'"
+                        >
+                    </div>
+                    <div class="text-center px-2">
+                        <h3 class="text-2xl font-bold text-gray-900">Kepala Dinas Tenaga Kerja</h3>
+                        <p class="text-blue-600 font-medium">Kota Parepare</p>
+                        <p class="text-sm text-gray-500 mt-1">Selamat Datang di Portal Resmi Kami</p>
+                    </div>
+                </div>
+
+                <!-- Walikota (Overlay) -->
+                <div class="absolute -top-6 -right-15 bg-white shadow-xl rounded-lg p-4 w-48 transform rotate-3 hover:rotate-0 transition-all duration-300 z-10">
+                    <div class="relative overflow-hidden rounded-md mb-2" style="padding-top: 125%;">
+                        <img 
+                            src="/images/walikota.jpg" 
+                            alt="Walikota Parepare" 
+                            class="absolute top-0 left-0 w-full h-full object-cover rounded-md"
+                            onerror="this.src='https://via.placeholder.com/300x375?text=Walikota'"
+                        >
+                    </div>
+                    <div class="text-center">
+                        <h3 class="text-base font-bold text-gray-800">Wali Kota dan Wakil Wali Kota</h3>
+                        <p class="text-xs text-gray-500">Kota Parepare</p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -155,34 +185,78 @@
         <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Berita Utama (Kiri) -->
             <div class="lg:col-span-2 relative">
-                <div id="berita-carousel" class="relative w-full h-96 overflow-hidden rounded-lg">
-                    @foreach($beritaUtama as $index => $berita)
-                        <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out" style="display: {{ $loop->first ? 'block' : 'none' }};">
+                @if($beritaUtama->count() > 0)
+                    @foreach($beritaUtama as $berita)
+                        <div class="relative w-full h-96 overflow-hidden rounded-lg bg-gray-100">
                             <a href="{{ route('berita.show', $berita->id) }}" class="block h-full">
-                                <img src="{{ $berita->gambar ? asset('storage/' . $berita->gambar) : asset('images/default-image.png') }}" alt="{{ $berita->judul }}" class="w-full h-full object-cover">
+                                @if($berita->gambar)
+                                    <img src="{{ asset('storage/' . $berita->gambar) }}" 
+                                         alt="{{ $berita->judul }}" 
+                                         class="w-full h-full object-cover">
+                                @else
+                                    <div class="w-full h-full flex items-center justify-center bg-gray-200">
+                                        <span class="text-gray-400">Tidak ada gambar</span>
+                                    </div>
+                                @endif
                                 <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
                                 <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
-                                    <h3 class="text-3xl font-bold">{{ $berita->judul }}</h3>
-                                    <div class="mt-2 text-lg" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
-                                        {!! Str::limit($berita->clean_description, 150) !!}
+                                    <span class="inline-block bg-blue-600 text-white text-xs px-2 py-1 rounded mb-2">BERITA UTAMA</span>
+                                    <h3 class="text-2xl md:text-3xl font-bold mb-2">{{ $berita->judul }}</h3>
+                                    <p class="text-sm text-gray-300 mb-2">
+                                        {{ $berita->tanggal->format('d F Y') }} | {{ $berita->penulis ?? 'Admin' }}
+                                    </p>
+                                    <div class="text-sm md:text-base line-clamp-2">
+                                        {!! strip_tags(Str::limit($berita->deskripsi, 150)) !!}
                                     </div>
                                 </div>
                             </a>
                         </div>
                     @endforeach
-                </div>
+                @else
+                    <div class="bg-gray-100 rounded-lg p-8 text-center">
+                        <p class="text-gray-500">Belum ada berita terbaru</p>
+                    </div>
+                @endif
             </div>
 
-            <!-- Berita Populer (Kanan) -->
+            <!-- Daftar Berita Terbaru (Kanan) -->
             <div class="lg:col-span-1">
-                <div class="overflow-y-auto max-h-96 space-y-4">
-                    @foreach($beritaPopuler as $berita)
-                        <a href="{{ route('berita.show', $berita->id) }}" class="block bg-white shadow-md rounded-md p-4 hover:shadow-lg transition-shadow duration-200">
-                            <h3 class="text-lg font-bold hover:text-blue-600">{{ $berita->judul }}</h3>
-                            <p class="text-sm text-gray-600">{{ $berita->tanggal->format('d M Y') }}</p>
-                            <p class="text-sm mt-2 text-gray-700">{{ Str::limit($berita->deskripsi, 100) }}</p>
-                        </a>
-                    @endforeach
+                <div class="bg-white rounded-lg shadow-md p-4 mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">Berita Terbaru</h3>
+                    <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
+                        @forelse($beritaTerbaru as $berita)
+                            <a href="{{ route('berita.show', $berita->id) }}" 
+                               class="block group hover:bg-gray-50 p-3 rounded-lg transition-colors duration-200">
+                                <div class="flex space-x-3">
+                                    <div class="flex-shrink-0 w-24 h-16 bg-gray-200 rounded overflow-hidden">
+                                        @if($berita->gambar)
+                                            <img src="{{ asset('storage/' . $berita->gambar) }}" 
+                                                 alt="{{ $berita->judul }}"
+                                                 class="w-full h-full object-cover">
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center bg-gray-100">
+                                                <svg class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                                </svg>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <h4 class="text-sm font-semibold text-gray-900 group-hover:text-blue-600 line-clamp-2">
+                                            {{ $berita->judul }}
+                                        </h4>
+                                        <p class="text-xs text-gray-500 mt-1">
+                                            {{ $berita->tanggal->format('d M Y') }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </a>
+                        @empty
+                            <div class="text-center py-4">
+                                <p class="text-sm text-gray-500">Belum ada berita lainnya</p>
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>
@@ -210,7 +284,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">Pencatatan Tenaga Kerja</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">Pencari Kerja Terdaftar</h3>
                     <p class="text-gray-600 leading-relaxed">Pendaftaran dan pembaruan data tenaga kerja serta pencatatan pengalaman kerja.</p>
                 </div>
 
@@ -232,7 +306,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-yellow-600 transition-colors">Pelatihan Kerja</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-yellow-600 transition-colors">Program/Kegiatan Ketenagakerjaan</h3>
                     <p class="text-gray-600 leading-relaxed">Program pelatihan untuk meningkatkan keterampilan dan kompetensi tenaga kerja.</p>
                 </div>
 
@@ -243,7 +317,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-purple-600 transition-colors">Bursa Kerja</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-purple-600 transition-colors">Lembaga Penempatan Tenaga Kerja Dalam/Luar Negeri</h3>
                     <p class="text-gray-600 leading-relaxed">Fasilitas untuk mempertemukan pencari kerja dengan perusahaan yang membutuhkan tenaga kerja.</p>
                 </div>
 
@@ -254,7 +328,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-red-600 transition-colors">Konsultasi Hukum</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-red-600 transition-colors">Pengaduan/Konseling Ketenagakerjaan</h3>
                     <p class="text-gray-600 leading-relaxed">Layanan konsultasi terkait permasalahan hukum ketenagakerjaan.</p>
                 </div>
 
@@ -265,7 +339,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
                         </svg>
                     </div>
-                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-indigo-600 transition-colors">Informasi Ketenagakerjaan</h3>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3 group-hover:text-indigo-600 transition-colors">Informasi dan Regulasi Ketenagakerjaan</h3>
                     <p class="text-gray-600 leading-relaxed">Berbagai informasi terkait kebijakan dan program ketenagakerjaan terbaru.</p>
                 </div>
             </div>

@@ -10,6 +10,7 @@ class EmploymentChart extends ApexChartWidget
 {
     protected static ?string $heading = 'Statistik Ketenagakerjaan';
     protected static ?string $pollingInterval = '10s';
+    protected static ?int $sort = 1;
 
     protected function getOptions(): array
     {
@@ -64,11 +65,41 @@ class EmploymentChart extends ApexChartWidget
 
         if (empty($series)) {
             return [
-                'chart' => ['type' => 'donut', 'height' => 300],
+                'chart' => [
+                    'type' => 'donut', 
+                    'height' => 300,
+                    'toolbar' => ['show' => false]
+                ],
                 'series' => [1],
-                'labels' => ['Tidak ada data pengguna'],
-                'colors' => ['#ccc'],
-                'legend' => ['position' => 'bottom']
+                'labels' => ['Tidak ada data'],
+                'colors' => ['#e5e7eb'],
+                'legend' => ['show' => false],
+                'plotOptions' => [
+                    'pie' => [
+                        'donut' => [
+                            'labels' => [
+                                'show' => true,
+                                'name' => [
+                                    'show' => true,
+                                    'fontSize' => '16px',
+                                    'fontWeight' => 600,
+                                    'color' => '#6b7280',
+                                    'offsetY' => 20
+                                ],
+                                'value' => [
+                                    'show' => false
+                                ],
+                                'total' => [
+                                    'show' => true,
+                                    'label' => 'Tidak ada data',
+                                    'color' => '#6b7280',
+                                    'fontSize' => '14px',
+                                    'fontWeight' => 400
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
             ];
         }
 

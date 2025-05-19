@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\Pengaduan;
+use App\Observers\PengaduanObserver;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Support\ServiceProvider;
 
@@ -20,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Register Pengaduan Observer
+        Pengaduan::observe(PengaduanObserver::class);
     }
 }

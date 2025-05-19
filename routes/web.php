@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\KuesionerController;
 use App\Http\Controllers\LowonganController;
+use App\Http\Controllers\PengaduanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\RedirectIfRoleMismatch;
 
@@ -54,6 +55,10 @@ Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(func
     // Lowongan pekerjaan routes
     Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan.index');
     Route::get('/lowongan/{id}', [LowonganController::class, 'show'])->name('lowongan.show');
+    
+    // Pengaduan routes
+    Route::resource('pengaduan', PengaduanController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('pengaduan/{id}/download', [PengaduanController::class, 'downloadLampiran'])->name('pengaduan.download');
 });
 
 // Bidang routes

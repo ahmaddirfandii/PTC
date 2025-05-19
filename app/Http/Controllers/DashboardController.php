@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\InformasiLowongan;
+use App\Models\Pengaduan;
 
 class DashboardController extends Controller
 {
@@ -38,10 +39,16 @@ class DashboardController extends Controller
             session()->forget('kuesioner_terisi');
         }
         
+        // Ambil data pengaduan user
+        $pengaduan = Pengaduan::where('user_id', $user->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+            
         return view($view, [
             'user' => $user,
             'kuesioner' => $kuesioner,
             'lowongans' => $lowongans,
+            'pengaduan' => $pengaduan,
             'showKuesionerNotification' => $showKuesionerNotification,
         ]);
     }

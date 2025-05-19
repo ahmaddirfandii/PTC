@@ -54,8 +54,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                \App\Filament\Widgets\EmploymentChart::class,
-
+                // Urutan widget diatur secara manual di sini
+                \App\Filament\Widgets\EmploymentChart::class,                    // 1
+                \App\Filament\Widgets\UserRegistrationTrendChart::class,         // 2
+                \App\Filament\Widgets\UserEducationChart::class,                 // 3
+                \App\Filament\Widgets\TopUserSkillsChart::class,                 // 4
+                \App\Filament\Widgets\LowonganStatsWidget::class,                // 5
+                \App\Filament\Widgets\SeparatorWidget::class,                    // 6
+                \App\Filament\Widgets\PengaduanStatsWidget::class,               // 7
             ])
             ->middleware([
                 EncryptCookies::class,

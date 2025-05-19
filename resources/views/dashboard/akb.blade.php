@@ -11,6 +11,7 @@
                 <x-dashboard.sidebar-item target="informasi-pribadi" text="Informasi Pribadi" themeColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' />" />
                 <x-dashboard.sidebar-item target="status-pekerjaan" text="Status Pekerjaan" themeColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' />" />
                 <x-dashboard.sidebar-item target="kuesioner" text="Kuesioner" themeColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2' />" />
+                <x-dashboard.sidebar-item target="pengaduan" text="Pengaduan" themeColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' />" />
                 <x-dashboard.sidebar-item target="informasi-lowongan" text="Informasi Lowongan" themeColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z' />" />
             </x-slot>
         </x-dashboard.sidebar>
@@ -321,8 +322,8 @@
                     </div>
                 </form>
             </div> <!-- Penutup div kuesionerForm -->
-            </x-dashboard.section> <!-- Penutup section kuesioner -->
                 
+            @if(auth()->user()->kuesioner || !auth()->user()->kuesioner)
                 <!-- JavaScript untuk toggle form -->
                 <script>
                     document.addEventListener('DOMContentLoaded', function() {
@@ -358,19 +359,120 @@
                         }
                     });
                 </script>
-
-            <!-- Informasi Lowongan -->
-            <x-dashboard.section id="informasi-lowongan">
-                <x-dashboard.section-header title="Informasi Lowongan Terbaru" accentColor="green">
-                    <a href="{{ route('lowongan.index') }}" class="flex items-center text-green-600 hover:text-green-800 transition-colors">
-                        <span class="mr-1">Lihat Semua</span>
-                        <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+            @endif
+            </x-dashboard.section> <!-- Penutup section kuesioner -->
+            
+            <!-- Pengaduan -->
+            <x-dashboard.section id="pengaduan">
+                <x-dashboard.section-header title="Pengaduan" accentColor="green">
+                    <a href="{{ route('pengaduan.create') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                        <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
                         </svg>
+                        Buat Pengaduan Baru
                     </a>
                 </x-dashboard.section-header>
+
+                @if($pengaduan->isEmpty())
+                    <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+                        <div class="p-6 bg-white border-b border-gray-200 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-gray-900">Belum ada pengaduan</h3>
+                            <p class="mt-1 text-sm text-gray-500">Mulai dengan membuat pengaduan baru.</p>
+                            <div class="mt-6">
+                                <a href="{{ route('pengaduan.create') }}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                                    <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                                    </svg>
+                                    Buat Pengaduan Baru
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @else
+                    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                        <ul role="list" class="divide-y divide-gray-200">
+                            @foreach($pengaduan->take(5) as $item)
+                                <li>
+                                    <a href="{{ route('pengaduan.show', $item->id) }}" class="block hover:bg-gray-50">
+                                        <div class="px-4 py-4 sm:px-6">
+                                            <div class="flex items-center justify-between">
+                                                <p class="text-sm font-medium text-green-600 truncate">{{ $item->judul }}</p>
+                                                <div class="ml-2 flex-shrink-0 flex">
+                                                    @php
+                                                        $statusClasses = [
+                                                            'menunggu' => 'bg-yellow-100 text-yellow-800',
+                                                            'diproses' => 'bg-blue-100 text-blue-800',
+                                                            'selesai' => 'bg-green-100 text-green-800',
+                                                        ][$item->status] ?? 'bg-gray-100 text-gray-800';
+                                                    @endphp
+                                                    <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $statusClasses }}">
+                                                        {{ ucfirst($item->status) }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="mt-2 sm:flex sm:justify-between">
+                                                <div class="sm:flex">
+                                                    <p class="flex items-center text-sm text-gray-500">
+                                                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                                                        </svg>
+                                                        {{ $item->created_at->format('d M Y') }}
+                                                    </p>
+                                                </div>
+                                                <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-.867.5 1 1 0 11-1.731-1A3 3 0 0113 8a3.001 3.001 0 01-2 2.83V11a1 1 0 11-2 0v-1a1 1 0 011-1 1 1 0 100-2zm0 8a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+                                                    </svg>
+                                                    {{ $item->status === 'selesai' ? 'Selesai' : 'Dalam Proses' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+                            <div class="flex-1 flex justify-between sm:hidden">
+                                <a href="{{ route('pengaduan.index') }}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                    Lihat Semua
+                                </a>
+                            </div>
+                            <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-700">
+                                        Menampilkan
+                                        <span class="font-medium">{{ min($pengaduan->count(), 5) }}</span>
+                                        dari
+                                        <span class="font-medium">{{ $pengaduan->count() }}</span>
+                                        hasil
+                                    </p>
+                                </div>
+                                <div>
+                                    <a href="{{ route('pengaduan.index') }}" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                        Lihat Semua
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+            </x-dashboard.section>
+
+            <!-- Informasi Lowongan -->
+                <x-dashboard.section id="informasi-lowongan">
+                    <x-dashboard.section-header title="Informasi Lowongan Terbaru" accentColor="green">
+                        <a href="{{ route('lowongan.index') }}" class="flex items-center text-green-600 hover:text-green-800 transition-colors">
+                            <span class="mr-1">Lihat Semua</span>
+                            <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </a>
+                    </x-dashboard.section-header>
                     
-                @if($lowongans->count() > 0)
+                    @if($lowongans->count() > 0)
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         @foreach($lowongans->take(3) as $lowongan)
                             <x-dashboard.lowongan-card :lowongan="$lowongan" />

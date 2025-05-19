@@ -92,15 +92,7 @@ class BeritaResource extends Resource
                                     ->required()
                                     ->maxLength(255)
                                     ->default(fn () => auth()->user()->name)
-                                    ->disabled()
-                                    ->dehydrated()
                                     ->placeholder('Nama penulis'),
-                                
-                                TextInput::make('views')
-                                    ->label('Jumlah Views')
-                                    ->numeric()
-                                    ->default(0)
-                                    ->disabled(),
                             ]),
                         
                         FileUpload::make('gambar')
@@ -168,9 +160,7 @@ class BeritaResource extends Resource
                     ->label('Tanggal')
                     ->date('d M Y')
                     ->sortable(),
-                TextColumn::make('views')
-                    ->label('Views')
-                    ->sortable(),
+                // Kolom views dihapus sesuai permintaan
                 TextColumn::make('deskripsi')
                     ->label('Deskripsi')
                     ->searchable()
