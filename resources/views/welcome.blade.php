@@ -166,9 +166,6 @@
         </div>
     </div>
 </div>
-        </div>
-    </div>
-</div>
 
 <!-- Berita Utama Section -->
 <div id="berita" class="py-12 bg-white">
@@ -183,35 +180,45 @@
         </div>
 
         <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <!-- Berita Utama (Kiri) -->
+            <!-- Berita Utama (Kiri) - Carousel -->
             <div class="lg:col-span-2 relative">
                 @if($beritaUtama->count() > 0)
-                    @foreach($beritaUtama as $berita)
-                        <div class="relative w-full h-96 overflow-hidden rounded-lg bg-gray-100">
-                            <a href="{{ route('berita.show', $berita->id) }}" class="block h-full">
-                                @if($berita->gambar)
-                                    <img src="{{ asset('storage/' . $berita->gambar) }}" 
-                                         alt="{{ $berita->judul }}" 
-                                         class="w-full h-full object-cover">
-                                @else
-                                    <div class="w-full h-full flex items-center justify-center bg-gray-200">
-                                        <span class="text-gray-400">Tidak ada gambar</span>
+                    <div id="berita-carousel" class="relative w-full h-96 overflow-hidden rounded-lg bg-gray-100">
+                        @foreach($beritaUtama as $index => $berita)
+                            <div class="berita-slide absolute w-full h-full transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}" data-index="{{ $index }}">
+                                <a href="{{ route('berita.show', $berita->id) }}" class="block h-full">
+                                    @if($berita->gambar)
+                                        <img src="{{ asset('storage/' . $berita->gambar) }}" 
+                                             alt="{{ $berita->judul }}" 
+                                             class="w-full h-full object-cover">
+                                    @else
+                                        <div class="w-full h-full flex items-center justify-center bg-gray-200">
+                                            <span class="text-gray-400">Tidak ada gambar</span>
+                                        </div>
+                                    @endif
+                                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
+                                    <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+                                        <span class="inline-block bg-blue-600 text-white text-xs px-2 py-1 rounded mb-2">BERITA UTAMA</span>
+                                        <h3 class="text-2xl md:text-3xl font-bold mb-2">{{ $berita->judul }}</h3>
+                                        <p class="text-sm text-gray-300 mb-2">
+                                            {{ $berita->tanggal->format('d F Y') }} | {{ $berita->penulis ?? 'Admin' }}
+                                        </p>
+                                        <div class="text-sm md:text-base line-clamp-2">
+                                            {!! strip_tags(Str::limit($berita->deskripsi, 150)) !!}
+                                        </div>
                                     </div>
-                                @endif
-                                <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
-                                <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
-                                    <span class="inline-block bg-blue-600 text-white text-xs px-2 py-1 rounded mb-2">BERITA UTAMA</span>
-                                    <h3 class="text-2xl md:text-3xl font-bold mb-2">{{ $berita->judul }}</h3>
-                                    <p class="text-sm text-gray-300 mb-2">
-                                        {{ $berita->tanggal->format('d F Y') }} | {{ $berita->penulis ?? 'Admin' }}
-                                    </p>
-                                    <div class="text-sm md:text-base line-clamp-2">
-                                        {!! strip_tags(Str::limit($berita->deskripsi, 150)) !!}
-                                    </div>
-                                </div>
-                            </a>
+                                </a>
+                            </div>
+                        @endforeach
+                        
+                        <!-- Navigation Dots -->
+                        <div class="absolute bottom-3 left-0 right-0 flex justify-center space-x-2 z-10">
+                            @foreach($beritaUtama as $index => $berita)
+                                <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white bg-opacity-50 transition-all duration-300 {{ $index === 0 ? 'bg-opacity-100 w-4' : '' }}" 
+                                        data-index="{{ $index }}"></button>
+                            @endforeach
                         </div>
-                    @endforeach
+                    </div>
                 @else
                     <div class="bg-gray-100 rounded-lg p-8 text-center">
                         <p class="text-gray-500">Belum ada berita terbaru</p>
@@ -560,6 +567,82 @@
                 });
             }
         });
+    });
+    
+    // Berita Carousel
+    document.addEventListener('DOMContentLoaded', function() {
+        const carousel = document.getElementById('berita-carousel');
+        if (carousel) {
+            const slides = carousel.querySelectorAll('.berita-slide');
+            const dots = carousel.querySelectorAll('.carousel-dot');
+            const totalSlides = slides.length;
+            let currentSlide = 0;
+            let carouselInterval;
+            
+            // Function to show a specific slide
+            function showSlide(index) {
+                // Hide all slides
+                slides.forEach(slide => {
+                    slide.classList.remove('opacity-100');
+                    slide.classList.add('opacity-0', 'pointer-events-none');
+                });
+                
+                // Update all dots
+                dots.forEach(dot => {
+                    dot.classList.remove('bg-opacity-100', 'w-4');
+                    dot.classList.add('bg-opacity-50', 'w-2.5');
+                });
+                
+                // Show the current slide
+                slides[index].classList.remove('opacity-0', 'pointer-events-none');
+                slides[index].classList.add('opacity-100');
+                
+                // Update the current dot
+                dots[index].classList.remove('bg-opacity-50', 'w-2.5');
+                dots[index].classList.add('bg-opacity-100', 'w-4');
+                
+                // Update current slide index
+                currentSlide = index;
+            }
+            
+            // Function to advance to the next slide
+            function nextSlide() {
+                let next = (currentSlide + 1) % totalSlides;
+                showSlide(next);
+            }
+            
+            // Start the automatic rotation (5 seconds)
+            function startCarousel() {
+                carouselInterval = setInterval(nextSlide, 5000);
+            }
+            
+            // Reset the timer when manually changing slides
+            function resetCarouselTimer() {
+                clearInterval(carouselInterval);
+                startCarousel();
+            }
+            
+            // Add click event to dots
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    showSlide(index);
+                    resetCarouselTimer();
+                });
+            });
+            
+            // Initialize the carousel
+            startCarousel();
+            
+            // Pause carousel on hover
+            carousel.addEventListener('mouseenter', () => {
+                clearInterval(carouselInterval);
+            });
+            
+            // Resume carousel when mouse leaves
+            carousel.addEventListener('mouseleave', () => {
+                startCarousel();
+            });
+        }
     });
 </script>
 @endpush
