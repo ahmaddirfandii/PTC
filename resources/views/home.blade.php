@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@php
+    use App\Helpers\DateHelper;
+@endphp
+
 @section('content')
 <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full space-y-8">
@@ -36,7 +40,7 @@
                     <div class="inline-block w-80 bg-white shadow-md rounded-md p-4">
                         <img src="{{ $berita->gambar }}" alt="{{ $berita->judul }}" class="w-full h-40 object-cover rounded-md mb-4">
                         <h3 class="text-lg font-bold">{{ $berita->judul }}</h3>
-                        <p class="text-sm text-gray-600">{{ $berita->tanggal->format('d M Y') }}</p>
+                        <p class="text-sm text-gray-600">{{ DateHelper::indonesianDate($berita->tanggal, false) }}</p>
                         <p class="text-sm mt-2">{{ Str::limit($berita->deskripsi, 100) }}</p>
                     </div>
                 @endforeach
@@ -50,7 +54,7 @@
                 @foreach($beritaPopuler as $berita)
                     <div class="bg-white shadow-md rounded-md p-4">
                         <h3 class="text-lg font-bold">{{ $berita->judul }}</h3>
-                        <p class="text-sm text-gray-600">{{ $berita->tanggal->format('d M Y') }}</p>
+                        <p class="text-sm text-gray-600">{{ DateHelper::indonesianDate($berita->tanggal, false) }}</p>
                         <p class="text-sm mt-2">{{ Str::limit($berita->deskripsi, 100) }}</p>
                     </div>
                 @endforeach

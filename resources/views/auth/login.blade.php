@@ -55,7 +55,7 @@
                     <label for="remember" class="ml-2 block text-sm text-gray-700">Ingat Saya</label>
                 </div>
                 <div class="text-sm">
-                    <a href="#" class="font-medium text-blue-600 hover:text-blue-500 transition-colors duration-200">Lupa Password?</a>
+                    <a href="{{ route('forgot-password') }}" class="font-medium text-blue-600 hover:text-blue-500 transition-colors duration-200">Lupa Password?</a>
                 </div>
             </div>
             

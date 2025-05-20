@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@php
+    use App\Helpers\DateHelper;
+@endphp
+
 @section('content')
 <div class="container mx-auto px-4 py-8">
     <article class="bg-white rounded-lg shadow-md overflow-hidden">
@@ -10,7 +14,7 @@
         <div class="p-6">
             <h1 class="text-3xl font-bold mb-2">{{ $berita->judul }}</h1>
             <div class="flex items-center text-gray-600 text-sm mb-4">
-                <span>{{ $berita->tanggal->format('d M Y') }}</span>
+                <span>{{ DateHelper::indonesianDate($berita->tanggal, false) }}</span>
                 <span class="mx-2">•</span>
                 <span>Oleh: {{ $berita->penulis ?? 'Admin' }}</span>
             </div>

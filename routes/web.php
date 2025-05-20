@@ -12,11 +12,16 @@ use App\Http\Middleware\RedirectIfRoleMismatch;
 
 // Public routes
 Route::get('/', [WelcomeController::class, 'index'])->name('home');
+Route::get('/berita', [BeritaController::class, 'index'])->name('berita.index');
 Route::get('/berita/{id}', [BeritaController::class, 'show'])->name('berita.show');
 Route::get('/login', [AuthController::class, 'login'])->name('login');
 Route::post('/login', [AuthController::class, 'authenticate'])->name('authenticate');
 Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'store'])->name('store');
+
+// Forgot Password Routes
+Route::get('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showForgotPasswordForm'])->name('forgot-password');
+Route::post('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->name('forgot-password.store');
 
 // API untuk modal lowongan (public)
 Route::get('/api/lowongan/{id}', [LowonganController::class, 'show']);

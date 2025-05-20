@@ -1,5 +1,9 @@
 @extends('layouts.app')
 
+@php
+    use App\Helpers\DateHelper;
+@endphp
+
 @section('content')
 <!-- Hero Section -->
 <div class="relative bg-gradient-to-r from-blue-600 to-blue-800 overflow-hidden">
@@ -179,31 +183,31 @@
             </p>
         </div>
 
-        <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-8" style="min-height: 600px;">
             <!-- Berita Utama (Kiri) - Carousel -->
-            <div class="lg:col-span-2 relative">
+            <div class="lg:col-span-2 relative h-full flex flex-col">
                 @if($beritaUtama->count() > 0)
-                    <div id="berita-carousel" class="relative w-full h-96 overflow-hidden rounded-lg bg-gray-100">
+                    <div id="berita-carousel" class="relative w-full h-full overflow-hidden rounded-xl bg-gray-100 shadow-lg">
                         @foreach($beritaUtama as $index => $berita)
                             <div class="berita-slide absolute w-full h-full transition-opacity duration-500 ease-in-out {{ $index === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}" data-index="{{ $index }}">
                                 <a href="{{ route('berita.show', $berita->id) }}" class="block h-full">
                                     @if($berita->gambar)
                                         <img src="{{ asset('storage/' . $berita->gambar) }}" 
                                              alt="{{ $berita->judul }}" 
-                                             class="w-full h-full object-cover">
+                                             class="w-full h-full object-cover transition-transform duration-700 ease-in-out hover:scale-105">
                                     @else
-                                        <div class="w-full h-full flex items-center justify-center bg-gray-200">
+                                        <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-gray-100">
                                             <span class="text-gray-400">Tidak ada gambar</span>
                                         </div>
                                     @endif
-                                    <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black opacity-60"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                                     <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
-                                        <span class="inline-block bg-blue-600 text-white text-xs px-2 py-1 rounded mb-2">BERITA UTAMA</span>
-                                        <h3 class="text-2xl md:text-3xl font-bold mb-2">{{ $berita->judul }}</h3>
-                                        <p class="text-sm text-gray-300 mb-2">
-                                            {{ $berita->tanggal->format('d F Y') }} | {{ $berita->penulis ?? 'Admin' }}
+                                        <span class="inline-block bg-blue-600 text-white text-xs px-3 py-1 rounded-full mb-2 font-medium">BERITA UTAMA</span>
+                                        <h3 class="text-2xl md:text-3xl font-bold mb-2 leading-tight">{{ $berita->judul }}</h3>
+                                        <p class="text-sm text-blue-100 mb-2 font-medium">
+                                            {{ DateHelper::indonesianDate($berita->tanggal, false) }} | {{ $berita->penulis ?? 'Admin' }}
                                         </p>
-                                        <div class="text-sm md:text-base line-clamp-2">
+                                        <div class="text-sm md:text-base text-gray-200 line-clamp-2">
                                             {!! strip_tags(Str::limit($berita->deskripsi, 150)) !!}
                                         </div>
                                     </div>
@@ -212,57 +216,89 @@
                         @endforeach
                         
                         <!-- Navigation Dots -->
-                        <div class="absolute bottom-3 left-0 right-0 flex justify-center space-x-2 z-10">
+                        <div class="absolute bottom-4 left-0 right-0 flex justify-center space-x-2 z-10 px-4">
                             @foreach($beritaUtama as $index => $berita)
-                                <button class="carousel-dot w-2.5 h-2.5 rounded-full bg-white bg-opacity-50 transition-all duration-300 {{ $index === 0 ? 'bg-opacity-100 w-4' : '' }}" 
-                                        data-index="{{ $index }}"></button>
+                                <button class="carousel-dot w-3 h-3 rounded-full bg-white/50 transition-all duration-300 {{ $index === 0 ? 'bg-white w-8' : '' }}" 
+                                        data-index="{{ $index }}" 
+                                        aria-label="Pergi ke slide {{ $index + 1 }}">
+                                    <span class="sr-only">Slide {{ $index + 1 }}</span>
+                                </button>
                             @endforeach
                         </div>
+                        
+                        <!-- Navigation Arrows -->
+                        <button class="absolute left-4 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 z-10 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white" 
+                                id="prev-slide" 
+                                aria-label="Slide sebelumnya">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <button class="absolute right-4 top-1/2 -translate-y-1/2 bg-black/30 hover:bg-black/50 text-white rounded-full p-2 z-10 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-white" 
+                                id="next-slide" 
+                                aria-label="Slide selanjutnya">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
                     </div>
                 @else
-                    <div class="bg-gray-100 rounded-lg p-8 text-center">
+                    <div class="bg-gradient-to-br from-blue-50 to-gray-100 rounded-xl p-12 text-center shadow-inner">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                        </svg>
                         <p class="text-gray-500">Belum ada berita terbaru</p>
-                    </div>
                 @endif
             </div>
 
             <!-- Daftar Berita Terbaru (Kanan) -->
             <div class="lg:col-span-1">
-                <div class="bg-white rounded-lg shadow-md p-4 mb-4">
-                    <h3 class="text-lg font-bold text-gray-800 border-b pb-2 mb-4">Berita Terbaru</h3>
-                    <div class="space-y-4 max-h-[500px] overflow-y-auto pr-2">
-                        @forelse($beritaTerbaru as $berita)
-                            <a href="{{ route('berita.show', $berita->id) }}" 
-                               class="block group hover:bg-gray-50 p-3 rounded-lg transition-colors duration-200">
-                                <div class="flex space-x-3">
-                                    <div class="flex-shrink-0 w-24 h-16 bg-gray-200 rounded overflow-hidden">
-                                        @if($berita->gambar)
-                                            <img src="{{ asset('storage/' . $berita->gambar) }}" 
-                                                 alt="{{ $berita->judul }}"
-                                                 class="w-full h-full object-cover">
-                                        @else
-                                            <div class="w-full h-full flex items-center justify-center bg-gray-100">
-                                                <svg class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                                </svg>
-                                            </div>
-                                        @endif
+                <div class="bg-white rounded-xl shadow-md overflow-hidden h-full flex flex-col">
+                    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4">
+                        <h3 class="text-lg font-bold text-white flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z" clip-rule="evenodd" />
+                            </svg>
+                            Berita Terbaru
+                        </h3>
+                    </div>
+                    <div class="flex-1 overflow-y-auto" style="max-height: 500px;">
+                        @forelse($beritaTerbaru->take(5) as $berita)
+                            <a href="{{ route('berita.show', $berita->id) }}" class="block group border-b border-gray-100 last:border-0 hover:bg-gray-50 transition-colors">
+                                <div class="p-4">
+                                    @if($berita->gambar)
+                                    <div class="mb-3 rounded-lg overflow-hidden">
+                                        <img src="{{ asset('storage/' . $berita->gambar) }}" 
+                                             alt="{{ $berita->judul }}" 
+                                             class="w-full h-36 object-cover transition-transform duration-300 group-hover:scale-105">
                                     </div>
-                                    <div class="flex-1 min-w-0">
-                                        <h4 class="text-sm font-semibold text-gray-900 group-hover:text-blue-600 line-clamp-2">
-                                            {{ $berita->judul }}
-                                        </h4>
-                                        <p class="text-xs text-gray-500 mt-1">
-                                            {{ $berita->tanggal->format('d M Y') }}
-                                        </p>
+                                    @endif
+                                    <h4 class="font-medium text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-2">
+                                        {{ $berita->judul }}
+                                    </h4>
+                                    <div class="mt-2 flex items-center text-xs text-gray-500">
+                                        <span>{{ DateHelper::indonesianDate($berita->tanggal, false) }}</span>
+                                        <span class="mx-2">•</span>
+                                        <span class="truncate">{{ $berita->penulis ?? 'Admin' }}</span>
                                     </div>
                                 </div>
                             </a>
                         @empty
-                            <div class="text-center py-4">
-                                <p class="text-sm text-gray-500">Belum ada berita lainnya</p>
+                            <div class="p-6 text-center text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                                </svg>
+                                <p class="text-sm">Belum ada berita terbaru</p>
                             </div>
                         @endforelse
+                        
+                        @if($beritaTerbaru->count() > 5)
+                            <div class="p-4 text-center border-t border-gray-100">
+                                <a href="{{ route('berita.index') }}" class="text-sm font-medium text-blue-600 hover:text-blue-800">
+                                    Lihat semua berita
+                                </a>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -440,7 +476,7 @@
     </div>
 </div>
                         <p class="mt-2 text-sm text-gray-500 text-center">
-                            Struktur Organisasi DISNAKER Kota Parepare, update 2025
+                            Struktur Organisasi DISNAKER Kota Parepare
                         </p>
                     </div>
                 </div>
@@ -572,77 +608,149 @@
     // Berita Carousel
     document.addEventListener('DOMContentLoaded', function() {
         const carousel = document.getElementById('berita-carousel');
-        if (carousel) {
-            const slides = carousel.querySelectorAll('.berita-slide');
-            const dots = carousel.querySelectorAll('.carousel-dot');
-            const totalSlides = slides.length;
-            let currentSlide = 0;
-            let carouselInterval;
+        if (!carousel) return;
+
+        const slides = carousel.querySelectorAll('.berita-slide');
+        const dots = carousel.querySelectorAll('.carousel-dot');
+        const prevBtn = document.getElementById('prev-slide');
+        const nextBtn = document.getElementById('next-slide');
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+        let carouselInterval;
+        const rotateInterval = 5000; // 5 seconds
+        let isPaused = false;
+        
+        // Function to show a specific slide
+        function showSlide(index) {
+            // Update current slide index
+            currentSlide = (index + totalSlides) % totalSlides;
             
-            // Function to show a specific slide
-            function showSlide(index) {
-                // Hide all slides
-                slides.forEach(slide => {
-                    slide.classList.remove('opacity-100');
-                    slide.classList.add('opacity-0', 'pointer-events-none');
-                });
-                
-                // Update all dots
+            // Hide all slides
+            slides.forEach(slide => {
+                slide.classList.remove('opacity-100');
+                slide.classList.add('opacity-0', 'pointer-events-none');
+            });
+            
+            // Update all dots
+            if (dots.length > 0) {
                 dots.forEach(dot => {
-                    dot.classList.remove('bg-opacity-100', 'w-4');
-                    dot.classList.add('bg-opacity-50', 'w-2.5');
+                    dot.classList.remove('bg-white', 'w-8');
+                    dot.classList.add('bg-white/50', 'w-3');
                 });
-                
-                // Show the current slide
-                slides[index].classList.remove('opacity-0', 'pointer-events-none');
-                slides[index].classList.add('opacity-100');
                 
                 // Update the current dot
-                dots[index].classList.remove('bg-opacity-50', 'w-2.5');
-                dots[index].classList.add('bg-opacity-100', 'w-4');
-                
-                // Update current slide index
-                currentSlide = index;
+                if (dots[currentSlide]) {
+                    dots[currentSlide].classList.remove('bg-white/50', 'w-3');
+                    dots[currentSlide].classList.add('bg-white', 'w-8');
+                }
             }
             
-            // Function to advance to the next slide
-            function nextSlide() {
-                let next = (currentSlide + 1) % totalSlides;
-                showSlide(next);
-            }
+            // Show the current slide
+            slides[currentSlide].classList.remove('opacity-0', 'pointer-events-none');
+            slides[currentSlide].classList.add('opacity-100');
+        }
+        
+        // Function to go to next slide
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+        
+        // Function to go to previous slide
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+        
+        // Start the automatic rotation
+        function startCarousel() {
+            if (isPaused) return;
             
-            // Start the automatic rotation (5 seconds)
-            function startCarousel() {
-                carouselInterval = setInterval(nextSlide, 5000);
-            }
-            
-            // Reset the timer when manually changing slides
-            function resetCarouselTimer() {
+            // Clear any existing interval to prevent multiple intervals
+            if (carouselInterval) {
                 clearInterval(carouselInterval);
-                startCarousel();
             }
             
-            // Add click event to dots
+            // Start new interval
+            carouselInterval = setInterval(() => {
+                nextSlide();
+            }, rotateInterval);
+        }
+        
+        // Reset the timer when manually changing slides
+        function resetCarouselTimer() {
+            clearInterval(carouselInterval);
+            // Restart auto-rotation after a delay
+            setTimeout(() => {
+                if (!isPaused) startCarousel();
+            }, rotateInterval);
+        }
+        
+        // Add click event to dots
+        if (dots.length > 0) {
             dots.forEach((dot, index) => {
-                dot.addEventListener('click', () => {
+                dot.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     showSlide(index);
                     resetCarouselTimer();
                 });
             });
-            
-            // Initialize the carousel
-            startCarousel();
-            
-            // Pause carousel on hover
-            carousel.addEventListener('mouseenter', () => {
-                clearInterval(carouselInterval);
-            });
-            
-            // Resume carousel when mouse leaves
-            carousel.addEventListener('mouseleave', () => {
-                startCarousel();
+        }
+        
+        // Add click event to navigation buttons
+        if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                prevSlide();
+                resetCarouselTimer();
             });
         }
+        
+        if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                nextSlide();
+                resetCarouselTimer();
+            });
+        }
+        
+        // Initialize the carousel
+        if (totalSlides > 0) {
+            showSlide(0);
+            startCarousel();
+        }
+        
+        // Pause carousel on hover
+        carousel.addEventListener('mouseenter', () => {
+            isPaused = true;
+            clearInterval(carouselInterval);
+        });
+        
+        // Resume carousel when mouse leaves
+        carousel.addEventListener('mouseleave', () => {
+            isPaused = false;
+            startCarousel();
+        });
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevSlide();
+                resetCarouselTimer();
+            } else if (e.key === 'ArrowRight') {
+                nextSlide();
+                resetCarouselTimer();
+            }
+        });
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            // Force reflow to fix any layout issues
+            carousel.style.display = 'none';
+            carousel.offsetHeight; // Trigger reflow
+            carousel.style.display = 'block';
+        });
     });
 </script>
 @endpush

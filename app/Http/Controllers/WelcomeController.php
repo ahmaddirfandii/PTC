@@ -9,13 +9,16 @@ class WelcomeController extends Controller
 {
     public function index()
     {
-        // Ambil 1 berita terbaru untuk ditampilkan di bagian utama (kiri)
-        $beritaUtama = Berita::orderBy('tanggal', 'desc')->take(1)->get();
-        
-        // Ambil 5 berita terbaru berikutnya untuk ditampilkan di samping (kanan)
-        $beritaTerbaru = Berita::orderBy('tanggal', 'desc')
-            ->skip(1) // Lewati berita utama yang sudah diambil
+        // Ambil semua berita untuk carousel (maksimal 5 berita terbaru)
+        $beritaUtama = Berita::orderBy('tanggal', 'desc')
             ->take(5)
+            ->get();
+        
+        // Ambil semua berita untuk daftar berita (kecuali yang sudah ada di carousel)
+        $skipCount = $beritaUtama->count();
+        $beritaTerbaru = Berita::orderBy('tanggal', 'desc')
+            ->skip($skipCount)
+            ->take(100) // Ambil maksimal 100 berita berikutnya
             ->get();
 
         return view('welcome', [

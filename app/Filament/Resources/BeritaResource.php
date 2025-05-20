@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources;
 
+use App\Helpers\DateHelper;
+
 use App\Filament\Resources\BeritaResource\Pages\ListBeritas;
 use App\Filament\Resources\BeritaResource\Pages\CreateBerita;
 use App\Filament\Resources\BeritaResource\Pages\EditBerita;
@@ -21,7 +23,6 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\BadgeColumn;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TrashedFilter;
@@ -101,11 +102,23 @@ class BeritaResource extends Resource
                             ->imageEditor()
                             ->disk('public')
                             ->directory('berita')
-                            ->maxSize(2048)
+                            ->maxSize(2048) // 2MB
+                            ->imageResizeMode('cover')
+                            ->imageCropAspectRatio('16:9')
+                            ->imageResizeTargetWidth('1200')
+                            ->imageResizeTargetHeight('675')
                             ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                             ->preserveFilenames()
                             ->columnSpanFull()
-                            ->helperText('Upload gambar dengan rasio 16:9. Ukuran maksimal 2MB.'),
+                            ->helperText('Upload gambar dengan rasio 16:9. Ukuran maksimal 2MB. Direkomendasikan ukuran 1200x675 piksel.')
+                            ->downloadable()
+                            ->openable()
+                            ->previewable(true)
+                            ->loadingIndicatorPosition('left')
+                            ->panelLayout('integrated')
+                            ->removeUploadedFileButtonPosition('right')
+                            ->uploadButtonPosition('right')
+                            ->uploadProgressIndicatorPosition('left'),
                             
                         RichEditor::make('deskripsi')
                             ->label('Deskripsi')
@@ -136,17 +149,11 @@ class BeritaResource extends Resource
     {
         return $table
             ->columns([
-                ImageColumn::make('gambar')
+                Tables\Columns\ViewColumn::make('gambar')
                     ->label('Gambar')
-                    ->circular(false)
-                    ->square()
-                    ->size(60)
-                    ->extraImgAttributes(['class' => 'object-cover'])
-                    ->getStateUsing(function ($record) {
-                        return $record->gambar 
-                            ? asset('storage/' . $record->gambar)
-                            : asset('images/default-image.png');
-                    }),
+                    ->view('filament.tables.columns.berita-image')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('judul')
                     ->label('Judul')
                     ->searchable()
@@ -158,7 +165,7 @@ class BeritaResource extends Resource
                     ->sortable(),
                 TextColumn::make('tanggal')
                     ->label('Tanggal')
-                    ->date('d M Y')
+                    ->formatStateUsing(fn ($state) => DateHelper::indonesianDate($state, false))
                     ->sortable(),
                 // Kolom views dihapus sesuai permintaan
                 TextColumn::make('deskripsi')
@@ -183,12 +190,12 @@ class BeritaResource extends Resource
                     ->limit(100),
                 TextColumn::make('created_at')
                     ->label('Dibuat')
-                    ->dateTime('d M Y H:i')
+                    ->formatStateUsing(fn ($state) => DateHelper::indonesianDate($state) . ' ' . $state->format('H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('updated_at')
                     ->label('Diperbarui')
-                    ->dateTime('d M Y H:i')
+                    ->formatStateUsing(fn ($state) => DateHelper::indonesianDate($state) . ' ' . $state->format('H:i'))
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
