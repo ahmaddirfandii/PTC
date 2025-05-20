@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Hash;
 use App\Notifications\PasswordResetNotification;
 use Filament\Actions\Action;
 use Illuminate\Support\Facades\Auth;
-use Filament\Support\Filament;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 class ForgotPasswordRequestResource extends Resource
@@ -137,13 +138,14 @@ class ForgotPasswordRequestResource extends Resource
                             $message .= "Direset oleh: " . Auth::user()->nama_lengkap . "\n";
                             $message .= "Waktu reset: " . now()->format('d/m/Y H:i:s');
 
-                            return $action
-                                ->redirect(Filament::getLandingPageUrl())
-                                ->notify(
-                                    'success',
-                                    'Password Berhasil Direset',
-                                    $message
-                                );
+                            // Send notification
+                            \Filament\Notifications\Notification::make()
+                                ->title('Password Berhasil Direset')
+                                ->body($message)
+                                ->success()
+                                ->send();
+
+                            return $action->redirect(route('filament.admin.pages.dashboard'));
                         }
                     })
                     ->visible(function (ForgotPasswordRequest $record) {
@@ -199,11 +201,12 @@ class ForgotPasswordRequestResource extends Resource
                         $record->save();
 
                         return Action::redirect(
-                            Filament::getLandingPageUrl(),
-                            notification: Action::Notification::make()
+                            route('filament.admin.pages.dashboard'),
+                            notification: \Filament\Notifications\Notification::make()
                                 ->title('Password Berhasil Direset')
                                 ->success()
                                 ->body('Password user telah berhasil direset dan dikirim ke email user.')
+                                ->send()
                         );
                     }
                 })

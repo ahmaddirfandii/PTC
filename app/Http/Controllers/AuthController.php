@@ -133,6 +133,7 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
             'kategori_kerja' => 'BAK', // Default value
             'status_profesi_lain' => false, // Default value
+            'role' => 'user', // Set default role to 'user'
         ];
 
         // Only add email if it's not null
@@ -142,8 +143,15 @@ class AuthController extends Controller
 
         $user = User::create($userCreateData);
 
-        // Assign role 'user' ke user baru
-        $user->assignRole('user');
+        // Double check if role was set, if not, update it
+        if (empty($user->role)) {
+            $user->update(['role' => 'user']);
+        }
+        
+        // Also assign role using Spatie permission if being used
+        if (method_exists($user, 'assignRole')) {
+            $user->assignRole('user');
+        }
 
         // Login user setelah registrasi
         Auth::login($user);
