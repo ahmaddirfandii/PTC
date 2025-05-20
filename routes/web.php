@@ -28,11 +28,25 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', function() {
         if (auth()->user()->hasRole('admin') || auth()->user()->hasRole('super_admin')) {
             return redirect('/admin');
+        } elseif (auth()->user()->hasRole('kadis')) {
+            return redirect()->route('kadis.dashboard');
+        } elseif (auth()->user()->hasRole('kabid')) {
+            return redirect()->route('kabid.dashboard');
         } else {
             return app()->make(DashboardController::class)->index();
         }
     })->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+});
+
+// Kadis (Kepala Dinas) routes
+Route::middleware(['auth', RedirectIfRoleMismatch::class . ':kadis'])->group(function () {
+    Route::get('/kadis/dashboard', [DashboardController::class, 'kadis'])->name('kadis.dashboard');
+});
+
+// Kabid (Kepala Bidang) routes
+Route::middleware(['auth', RedirectIfRoleMismatch::class . ':kabid'])->group(function () {
+    Route::get('/kabid/dashboard', [DashboardController::class, 'kabid'])->name('kabid.dashboard');
 });
 
 Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(function () {

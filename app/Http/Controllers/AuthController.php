@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rules\Password;
 use Carbon\Carbon;
+use App\Models\ActivityLog;
 
 class AuthController extends Controller
 {
@@ -33,8 +34,21 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
             
-            // Redirect ke dashboard sesuai kategori_kerja
+            // Log the login activity
             $user = Auth::user();
+            
+            ActivityLog::create([
+                'causer_id' => $user->id,
+                'causer_role' => $user->role,
+                'event' => 'login',
+                'subject_type' => 'user',
+                'subject_id' => $user->id,
+                'properties' => [
+                    'ip_address' => $request->ip(),
+                    'user_agent' => $request->userAgent()
+                ]
+            ]);
+            
             return redirect()->route('dashboard');
         }
 
