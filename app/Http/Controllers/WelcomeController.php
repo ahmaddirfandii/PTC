@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berita;
+use App\Models\InformasiLowongan;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class WelcomeController extends Controller
@@ -20,10 +22,20 @@ class WelcomeController extends Controller
             ->skip($skipCount)
             ->take(100) // Ambil maksimal 100 berita berikutnya
             ->get();
+            
+        // Hitung jumlah lowongan yang aktif (asumsikan semua lowongan aktif)
+        $jumlahLowongan = InformasiLowongan::count();
+            
+        // Hitung jumlah penduduk usia kerja (AKB, AKTB, BKA)
+        $kategoriKerja = ['AKB', 'AKTB', 'BKA'];
+        $jumlahPendudukUsiaKerja = User::whereIn('kategori_kerja', $kategoriKerja)
+            ->count();
 
         return view('welcome', [
             'beritaUtama' => $beritaUtama,
-            'beritaTerbaru' => $beritaTerbaru
+            'beritaTerbaru' => $beritaTerbaru,
+            'jumlahLowongan' => $jumlahLowongan,
+            'jumlahPendudukUsiaKerja' => $jumlahPendudukUsiaKerja
         ]);
     }
-}
+};

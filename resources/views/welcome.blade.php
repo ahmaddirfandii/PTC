@@ -4,75 +4,230 @@
     use App\Helpers\DateHelper;
 @endphp
 
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+<style>
+    /* Custom Animations */
+    @keyframes blob {
+        0% { transform: translate(0px, 0px) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+        100% { transform: translate(0px, 0px) scale(1); }
+    }
+    
+    .animate-blob {
+        animation: blob 7s infinite;
+    }
+    
+    .animation-delay-2000 { animation-delay: 2s; }
+    .animation-delay-4000 { animation-delay: 4s; }
+    
+    /* Smooth Transitions */
+    #profile-image,
+    #profile-title {
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+    }
+    
+    /* Gradient Text Animation */
+    .gradient-text {
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradient 8s linear infinite;
+    }
+    
+    @keyframes gradient {
+        0% { background-position: 0% center; }
+        50% { background-position: 100% center; }
+        100% { background-position: 0% center; }
+    }
+    
+    /* Scroll Down Animation */
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+        40% { transform: translateY(-20px) translateX(-50%); }
+        60% { transform: translateY(-10px) translateX(-50%); }
+    }
+    
+    .animate-bounce { animation: bounce 2s infinite; }
+    
+    /* Glass Morphism Effect */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Profile Image Container */
+    .profile-image-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .profile-image-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.2) 0%,
+            rgba(0, 0, 0, 0.6) 100%
+        );
+        z-index: 1;
+    }
+    
+    /* Custom animations */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+        100% { transform: translateY(0px); }
+    }
+    
+    .floating { animation: float 6s ease-in-out infinite; }
+    .delay-1 { animation-delay: 0s; }
+    .delay-2 { animation-delay: 1s; }
+    .delay-3 { animation-delay: 2s; }
+</style>
+@endpush
+
 @section('content')
 <!-- Hero Section -->
-<div class="relative bg-gradient-to-r from-blue-600 to-blue-800 overflow-hidden">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 items-center">
-        <!-- Title Section -->
-        <div class="relative z-10 pb-8 sm:pb-16 md:pb-20 lg:pb-28 xl:pb-32">
-            <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
-                <div class="sm:text-center lg:text-left">
-                    <h1 class="text-5xl tracking-tight font-extrabold text-white sm:text-6xl md:text-7xl" style="font-family: 'Poppins', sans-serif;">
-                        <span class="block">Sistem Informasi</span>
-                        <span class="block text-blue-200">Ketenagakerjaan Kota Parepare</span>
-                    </h1>
-                    <p class="mt-3 text-base text-blue-100 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
-                        Portal resmi Dinas Tenaga Kerja Kota Parepare yang menyediakan pelayanan kerja, informasi lowongan pekerjaan, dan layanan ketenagakerjaan lainnya.
-                    </p>
-                    <div class="mt-5 sm:mt-8 sm:flex sm:justify-center lg:justify-start">
-                        <div class="rounded-md shadow">
-                            <a href="{{ route('register') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-blue-700 bg-white hover:bg-blue-50 md:py-4 md:text-lg md:px-10">
-                                Register
-                            </a>
-                        </div>
-                        <div class="mt-3 sm:mt-0 sm:ml-3">
-                            <a href="{{ route('login') }}" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600 md:py-4 md:text-lg md:px-10">
-                                Login
-                            </a>
-                        </div>
-                    </div>
+<div class="relative bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-900 overflow-hidden min-h-screen flex items-center">
+    <!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden opacity-20">
+        <div class="absolute -top-1/2 -left-1/2 w-[200%] h-[200%] bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDYwIDYwIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yLjIwOS0xLjc5MS00LTQtNHMtNCAxLjc5MS00IDQgMS43OTEgNCA0IDQgNC0xLjc5MSA0LTR6Ii8+PC9nPjwvZz48L3N2Zz4=')]"></div>
+    </div>
+    
+    <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+    
+    <div class="relative z-10 w-full py-20 px-4 sm:px-6 lg:px-8 mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center max-w-7xl mx-auto">
+            <!-- Left Column: Content -->
+            <div class="text-center lg:text-left" data-aos="fade-right" data-aos-duration="800">
+                <!-- Badge -->
+                <div class="inline-flex items-center px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm text-blue-100 text-sm font-medium mb-6 border border-white/20">
+                    <span class="w-2 h-2 rounded-full bg-blue-400 mr-2 animate-pulse"></span>
+                    Selamat Datang di Portal Resmi
                 </div>
-            </main>
-        </div>
-
-        <!-- Foto Pejabat Section -->
-        <div class="relative h-full flex items-center justify-center p-4">
-            <!-- Container Utama -->
-            <div class="relative w-full max-w-md">
-                <!-- Kepala Dinas (Utama) -->
-                <div class="bg-white shadow-2xl rounded-xl p-6 transform transition-all duration-300 hover:shadow-3xl">
-                    <div class="relative overflow-hidden rounded-lg mb-4" style="padding-top: 125%;">
-                        <img 
-                            src="/images/kadisnaker.jpg?t=<?= time() ?>" 
-                            alt="Kepala Dinas Tenaga Kerja" 
-                            class="absolute top-0 left-0 w-full h-full object-cover rounded-lg"
-                            onerror="this.src='https://via.placeholder.com/400x500?text=Kadisnakertrans'"
-                        >
-                    </div>
-                    <div class="text-center px-2">
-                        <h3 class="text-2xl font-bold text-gray-900">Kepala Dinas Tenaga Kerja</h3>
-                        <p class="text-blue-600 font-medium">Kota Parepare</p>
-                        <p class="text-sm text-gray-500 mt-1">Selamat Datang di Portal Resmi Kami</p>
-                    </div>
+                
+                <!-- Main Heading -->
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-6">
+                    <span class="block mb-2">Sistem Informasi</span>
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-blue-100">
+                        Ketenagakerjaan
+                    </span>
+                    <span class="block text-blue-200">Kota Parepare</span>
+                </h1>
+                
+                <!-- Description -->
+                <p class="text-lg md:text-xl text-blue-100 max-w-xl mx-auto lg:mx-0 mb-10 leading-relaxed">
+                    Portal resmi Dinas Tenaga Kerja Kota Parepare yang menyediakan pelayanan kerja, informasi lowongan pekerjaan, dan layanan ketenagakerjaan lainnya.
+                </p>
+                
+                <!-- CTA Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <a href="{{ route('register') }}" class="px-8 py-4 bg-white text-blue-700 font-semibold rounded-lg shadow-lg hover:bg-blue-50 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-xl flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                        </svg>
+                        Daftar Sekarang
+                    </a>
+                    <a href="{{ route('login') }}" class="px-8 py-4 bg-blue-600 text-white font-semibold rounded-lg border-2 border-blue-400 hover:bg-blue-700 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-lg flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                        </svg>
+                        Masuk
+                    </a>
                 </div>
-
-                <!-- Walikota (Overlay) -->
-                <div class="absolute -top-6 -right-15 bg-white shadow-xl rounded-lg p-4 w-48 transform rotate-3 hover:rotate-0 transition-all duration-300 z-10">
-                    <div class="relative overflow-hidden rounded-md mb-2" style="padding-top: 125%;">
-                        <img 
-                            src="/images/walikota.jpg" 
-                            alt="Walikota Parepare" 
-                            class="absolute top-0 left-0 w-full h-full object-cover rounded-md"
-                            onerror="this.src='https://via.placeholder.com/300x375?text=Walikota'"
-                        >
+                
+                <!-- Quick Stats -->
+                <div class="mt-12 grid grid-cols-2 gap-4 max-w-md mx-auto lg:mx-0">
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 hover:bg-white/20 transition-colors duration-300">
+                        <div class="text-2xl font-bold text-white">{{ number_format($jumlahLowongan) }}+</div>
+                        <div class="text-blue-100 text-sm">Lowongan Tersedia</div>
                     </div>
-                    <div class="text-center">
-                        <h3 class="text-base font-bold text-gray-800">Wali Kota dan Wakil Wali Kota</h3>
-                        <p class="text-xs text-gray-500">Kota Parepare</p>
+                    <div class="bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/10 hover:bg-white/20 transition-colors duration-300">
+                        <div class="text-2xl font-bold text-white">{{ number_format($jumlahPendudukUsiaKerja) }}+</div>
+                        <div class="text-blue-100 text-sm">Penduduk Usia Kerja</div>
                     </div>
                 </div>
             </div>
+            
+            <!-- Right Column: Profile Card -->
+            <div class="relative" data-aos="fade-left" data-aos-duration="800" data-aos-delay="200">
+                <div class="relative max-w-md mx-auto">
+                    <!-- Decorative Elements -->
+                    <div class="absolute -top-6 -left-6 w-24 h-24 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+                    <div class="absolute -bottom-8 -right-6 w-24 h-24 bg-indigo-500 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+                    <div class="absolute top-1/2 -right-10 w-24 h-24 bg-blue-400 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+                                        <!-- Profile Card -->
+                    <div class="relative bg-white/90 backdrop-blur-lg rounded-2xl overflow-hidden shadow-2xl transform transition-all duration-500 hover:scale-[1.02] border border-white/20">
+                        <!-- Header Badge -->
+                        
+                        
+                        <!-- Profile Image -->
+                        <div class="relative overflow-hidden pt-10 px-6">
+                            <div class="relative overflow-hidden rounded-2xl shadow-2xl" style="padding-top: 120%;">
+                                <div id="profile-image-container" class="absolute inset-0">
+                                    <!-- Default image will be set by JavaScript -->
+                                    <img 
+                                        id="profile-image"
+                                        src="" 
+                                        alt="" 
+                                        class="absolute top-0 left-0 w-full h-full object-cover transition-all duration-1000 ease-in-out opacity-0"
+                                        onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Kadisnakertrans'"
+                                    />
+                                </div>
+                                <!-- Decorative Border -->
+                                <div class="absolute inset-0 border-4 border-white/20 rounded-2xl pointer-events-none"></div>
+                                
+                                <!-- Navigation Dots -->
+                                <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-10">
+                                    <button class="profile-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-colors" data-index="0" aria-label="Tampilkan Kepala Dinas"></button>
+                                    <button class="profile-dot w-2 h-2 rounded-full bg-white/50 hover:bg-white transition-colors" data-index="1" aria-label="Tampilkan Walikota"></button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Info -->
+                        <div id="profile-title" class="p-6 text-center transition-all duration-500">
+                            <div class="mb-2">
+                                <h3 class="text-2xl font-bold text-gray-800">Kepala Dinas Tenaga Kerja</h3>
+                                <p class="text-blue-600 font-medium">Kota Parepare</p>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2">Selamat Datang di Portal Resmi Kami</p>
+                            
+                            <!-- Navigation Dots -->
+                            <div class="flex justify-center mt-4 space-x-2">
+                                <button class="profile-dot w-2 h-2 rounded-full bg-blue-300 opacity-50" data-index="0"></button>
+                                <button class="profile-dot w-2 h-2 rounded-full bg-blue-300 opacity-50" data-index="1"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Floating Elements -->
+                <div class="absolute -bottom-8 -left-8 w-16 h-16 bg-blue-400/30 rounded-full blur-xl"></div>
+                <div class="absolute -top-8 -right-8 w-20 h-20 bg-indigo-400/30 rounded-full blur-xl"></div>
+            </div>
         </div>
+    </div>
+    
+    <!-- Scroll Down Indicator -->
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <a href="#bidang" class="text-white/60 hover:text-white transition-colors">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </a>
+    </div>
     </div>
 </div>
 
@@ -466,7 +621,7 @@
             src="{{ asset('images/Struktur Organisasi DISNAKER.jpg') }}"
             alt="Struktur Organisasi Dinas Tenaga Kerja Kota Parepare Tahun 2025"
             class="max-w-full max-h-[80vh] rounded-lg shadow-2xl border-4 border-white object-contain cursor-grab select-none"
-            :style="`transform: scale(${scale}) translate(${translateX}px, ${translateY}px); transition: ${dragging ? 'none' : 'transform 0.2s'};`"
+            :style="transform: scale(${scale}) translate(${translateX}px, ${translateY}px); transition: ${dragging ? 'none' : 'transform 0.2s'};"
             @mousedown.prevent="dragging = true; startX = $event.clientX - translateX; startY = $event.clientY - translateY"
             @mousemove.window="if (dragging && scale > 1) { translateX = $event.clientX - startX; translateY = $event.clientY - startY }"
             @mouseup.window="dragging = false"
@@ -520,7 +675,7 @@
         </div>
         <div class="flex flex-col justify-center text-left w-full">
             <dt class="text-base font-semibold text-gray-700 leading-tight">Email</dt>
-            <dd class="text-lg text-blue-900 font-bold tracking-wide select-all break-all">disnaker@pareparekota.go.id</dd>
+            <dd class="text-lg text-blue-900 font-bold tracking-wide select-all break-all">disnaker@parepare.go.id</dd>
         </div>
     </div>
     <!-- Telepon -->
@@ -583,174 +738,258 @@
 @push('scripts')
 <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
 <script>
-    // Inisialisasi AOS (Animate On Scroll)
-    AOS.init({
-        duration: 1000,
-        easing: 'ease-in-out',
-        once: true,
-        mirror: false
-    });
-
-    // Smooth scrolling untuk anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
-    
-    // Berita Carousel
     document.addEventListener('DOMContentLoaded', function() {
-        const carousel = document.getElementById('berita-carousel');
-        if (!carousel) return;
-
-        const slides = carousel.querySelectorAll('.berita-slide');
-        const dots = carousel.querySelectorAll('.carousel-dot');
-        const prevBtn = document.getElementById('prev-slide');
-        const nextBtn = document.getElementById('next-slide');
-        const totalSlides = slides.length;
-        let currentSlide = 0;
-        let carouselInterval;
-        const rotateInterval = 5000; // 5 seconds
-        let isPaused = false;
+        // Data profil yang akan ditampilkan
+        const profiles = [
+            {
+                image: '{{ asset('images/kadisnaker.jpg') }}',
+                alt: 'Kepala Dinas Tenaga Kerja',
+                title: 'Kepala Dinas Tenaga Kerja',
+                subtitle: 'Kota Parepare',
+                description: 'Selamat Datang di Portal Resmi Dinas Tenaga Kerja Kota Parepare. Kami hadir untuk memberikan pelayanan terbaik di bidang ketenagakerjaan.'
+            },
+            {
+                image: '{{ asset('images/walikota.jpg') }}',
+                alt: 'Walikota Parepare',
+                title: 'Wali Kota dan Wakil Wali Kota',
+                subtitle: 'Kota Parepare',
+                description: 'Selamat Datang di Portal Resmi Pemerintah Kota Parepare. Mari bersama-sama membangun kota yang lebih baik.'
+            }
+        ];
         
-        // Function to show a specific slide
-        function showSlide(index) {
-            // Update current slide index
-            currentSlide = (index + totalSlides) % totalSlides;
+        // Inisialisasi elemen DOM
+        const profileImage = document.getElementById('profile-image');
+        const profileTitle = document.getElementById('profile-title');
+        const profileDots = document.querySelectorAll('.profile-dot');
+        let currentProfileIndex = 0;
+        let rotationInterval;
+        
+        // Fungsi untuk memperbarui tampilan profil
+        function updateProfile(index) {
+            // Pastikan index valid
+            if (index < 0 || index >= profiles.length) return;
             
-            // Hide all slides
-            slides.forEach(slide => {
-                slide.classList.remove('opacity-100');
-                slide.classList.add('opacity-0', 'pointer-events-none');
+            const profile = profiles[index];
+            
+            // Update image with fade effect
+            if (profileImage) {
+                profileImage.style.opacity = 0;
+                
+                setTimeout(() => {
+                    profileImage.src = profile.image;
+                    profileImage.alt = profile.alt;
+                    profileImage.onload = () => {
+                        profileImage.style.opacity = 1;
+                    };
+                }, 300);
+            }
+            
+            // Update profile info
+            if (profileTitle) {
+                profileTitle.innerHTML = `
+                    <div class="mb-2">
+                        <h3 class="text-2xl font-bold text-gray-800">${profile.title}</h3>
+                        <p class="text-blue-600 font-medium">${profile.subtitle}</p>
+                    </div>
+                    <p class="text-gray-600 text-sm">${profile.description}</p>
+                `;
+            }
+            
+            // Update active dot
+            profileDots.forEach((dot, i) => {
+                if (i === index) {
+                    dot.classList.add('bg-white');
+                    dot.classList.remove('bg-white/50');
+                } else {
+                    dot.classList.remove('bg-white');
+                    dot.classList.add('bg-white/50');
+                }
             });
             
-            // Update all dots
-            if (dots.length > 0) {
-                dots.forEach(dot => {
-                    dot.classList.remove('bg-white', 'w-8');
-                    dot.classList.add('bg-white/50', 'w-3');
+            currentProfileIndex = index;
+        }
+        
+        // Fungsi untuk rotasi otomatis profil
+        function startRotation() {
+            // Hentikan rotasi sebelumnya jika ada
+            clearInterval(rotationInterval);
+            
+            // Mulai rotasi baru setiap 5 detik
+            rotationInterval = setInterval(() => {
+                const nextIndex = (currentProfileIndex + 1) % profiles.length;
+                updateProfile(nextIndex);
+            }, 5000);
+        }
+        
+        // Inisialisasi
+        if (profileImage && profileTitle && profileDots.length > 0) {
+            // Set event listeners untuk dot navigation
+            profileDots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    clearInterval(rotationInterval);
+                    updateProfile(index);
+                    startRotation();
+                });
+            });
+            
+            // Mulai rotasi
+            updateProfile(0);
+            startRotation();
+            
+            // Hentikan rotasi saat hover pada card profil
+            const profileCard = document.querySelector('.relative.bg-white\\/90');
+            if (profileCard) {
+                profileCard.addEventListener('mouseenter', () => {
+                    clearInterval(rotationInterval);
                 });
                 
-                // Update the current dot
-                if (dots[currentSlide]) {
-                    dots[currentSlide].classList.remove('bg-white/50', 'w-3');
-                    dots[currentSlide].classList.add('bg-white', 'w-8');
+                profileCard.addEventListener('mouseleave', () => {
+                    startRotation();
+                });
+            }
+        }
+        
+        // Inisialisasi AOS (Animate On Scroll)
+        AOS.init({
+            duration: 800,
+            once: true
+        });
+        
+        // Berita Carousel
+        const carousel = document.getElementById('berita-carousel');
+        if (carousel) {
+            const slides = carousel.querySelectorAll('.berita-slide');
+            const dots = carousel.querySelectorAll('.carousel-dot');
+            const prevBtn = document.getElementById('prev-slide');
+            const nextBtn = document.getElementById('next-slide');
+            const totalSlides = slides.length;
+            let currentSlide = 0;
+            let carouselInterval;
+            const rotateInterval = 5000; // 5 seconds
+            
+            // Function to show a specific slide
+            function showSlide(index) {
+                // Update current slide index
+                currentSlide = (index + totalSlides) % totalSlides;
+                
+                // Hide all slides
+                slides.forEach(slide => {
+                    slide.classList.remove('opacity-100');
+                    slide.classList.add('opacity-0', 'pointer-events-none');
+                });
+                
+                // Update all dots
+                if (dots.length > 0) {
+                    dots.forEach(dot => {
+                        dot.classList.remove('bg-white', 'w-8');
+                        dot.classList.add('bg-white/50', 'w-3');
+                    });
+                    
+                    // Update the current dot
+                    if (dots[currentSlide]) {
+                        dots[currentSlide].classList.remove('bg-white/50', 'w-3');
+                        dots[currentSlide].classList.add('bg-white', 'w-8');
+                    }
                 }
+                
+                // Show the current slide
+                slides[currentSlide].classList.remove('opacity-0', 'pointer-events-none');
+                slides[currentSlide].classList.add('opacity-100');
             }
             
-            // Show the current slide
-            slides[currentSlide].classList.remove('opacity-0', 'pointer-events-none');
-            slides[currentSlide].classList.add('opacity-100');
-        }
-        
-        // Function to go to next slide
-        function nextSlide() {
-            showSlide(currentSlide + 1);
-        }
-        
-        // Function to go to previous slide
-        function prevSlide() {
-            showSlide(currentSlide - 1);
-        }
-        
-        // Start the automatic rotation
-        function startCarousel() {
-            if (isPaused) return;
-            
-            // Clear any existing interval to prevent multiple intervals
-            if (carouselInterval) {
-                clearInterval(carouselInterval);
+            // Function to go to next slide
+            function nextSlide() {
+                showSlide(currentSlide + 1);
             }
             
-            // Start new interval
-            carouselInterval = setInterval(() => {
-                nextSlide();
-            }, rotateInterval);
-        }
-        
-        // Reset the timer when manually changing slides
-        function resetCarouselTimer() {
-            clearInterval(carouselInterval);
-            // Restart auto-rotation after a delay
-            setTimeout(() => {
-                if (!isPaused) startCarousel();
-            }, rotateInterval);
-        }
-        
-        // Add click event to dots
-        if (dots.length > 0) {
+            // Function to go to previous slide
+            function prevSlide() {
+                showSlide(currentSlide - 1);
+            }
+            
+            // Start the automatic rotation
+            function startCarousel() {
+                if (isPaused) return;
+                
+                // Clear any existing interval to prevent multiple intervals
+                if (carouselInterval) {
+                    clearInterval(carouselInterval);
+                }
+                
+                // Start new interval
+                carouselInterval = setInterval(() => {
+                    nextSlide();
+                }, rotateInterval);
+            }
+            
+            // Reset the carousel timer
+            function resetCarouselTimer() {
+                if (carouselInterval) {
+                    clearInterval(carouselInterval);
+                }
+                startCarousel();
+            }
+            
+            // Pause carousel on hover
+            carousel.addEventListener('mouseenter', () => {
+                isPaused = true;
+                if (carouselInterval) {
+                    clearInterval(carouselInterval);
+                }
+            });
+            
+            // Resume carousel on mouse leave
+            carousel.addEventListener('mouseleave', () => {
+                isPaused = false;
+                resetCarouselTimer();
+            });
+            
+            // Navigation dots
             dots.forEach((dot, index) => {
-                dot.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
+                dot.addEventListener('click', () => {
                     showSlide(index);
                     resetCarouselTimer();
                 });
             });
-        }
-        
-        // Add click event to navigation buttons
-        if (prevBtn) {
-            prevBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                prevSlide();
-                resetCarouselTimer();
+            
+            // Previous/Next buttons
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    prevSlide();
+                    resetCarouselTimer();
+                });
+            }
+            
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    nextSlide();
+                    resetCarouselTimer();
+                });
+            }
+            
+            // Add keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    prevSlide();
+                    resetCarouselTimer();
+                } else if (e.key === 'ArrowRight') {
+                    nextSlide();
+                    resetCarouselTimer();
+                }
             });
-        }
-        
-        if (nextBtn) {
-            nextBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                nextSlide();
-                resetCarouselTimer();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                // Force reflow to fix any layout issues
+                carousel.style.display = 'none';
+                carousel.offsetHeight; // Trigger reflow
+                carousel.style.display = 'block';
             });
-        }
-        
-        // Initialize the carousel
-        if (totalSlides > 0) {
+            
+            // Initialize the carousel
             showSlide(0);
             startCarousel();
         }
-        
-        // Pause carousel on hover
-        carousel.addEventListener('mouseenter', () => {
-            isPaused = true;
-            clearInterval(carouselInterval);
-        });
-        
-        // Resume carousel when mouse leaves
-        carousel.addEventListener('mouseleave', () => {
-            isPaused = false;
-            startCarousel();
-        });
-        
-        // Add keyboard navigation
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') {
-                prevSlide();
-                resetCarouselTimer();
-            } else if (e.key === 'ArrowRight') {
-                nextSlide();
-                resetCarouselTimer();
-            }
-        });
-        
-        // Handle window resize
-        window.addEventListener('resize', () => {
-            // Force reflow to fix any layout issues
-            carousel.style.display = 'none';
-            carousel.offsetHeight; // Trigger reflow
-            carousel.style.display = 'block';
-        });
     });
 </script>
 @endpush
@@ -758,6 +997,102 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
 <style>
+    /* Custom Animations */
+    @keyframes blob {
+        0% {
+            transform: translate(0px, 0px) scale(1);
+        }
+        33% {
+            transform: translate(30px, -50px) scale(1.1);
+        }
+        66% {
+            transform: translate(-20px, 20px) scale(0.9);
+        }
+        100% {
+            transform: translate(0px, 0px) scale(1);
+        }
+    }
+    
+    .animate-blob {
+        animation: blob 7s infinite;
+    }
+    
+    .animation-delay-2000 {
+        animation-delay: 2s;
+    }
+    
+    .animation-delay-4000 {
+        animation-delay: 4s;
+    }
+    
+    /* Smooth Transitions */
+    #profile-image,
+    #profile-title {
+        transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+    }
+    
+    /* Gradient Text Animation */
+    .gradient-text {
+        background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: gradient 8s linear infinite;
+    }
+    
+    @keyframes gradient {
+        0% { background-position: 0% center; }
+        50% { background-position: 100% center; }
+        100% { background-position: 0% center; }
+    }
+    
+    /* Scroll Down Animation */
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0) translateX(-50%);
+        }
+        40% {
+            transform: translateY(-20px) translateX(-50%);
+        }
+        60% {
+            transform: translateY(-10px) translateX(-50%);
+        }
+    }
+    
+    .animate-bounce {
+        animation: bounce 2s infinite;
+    }
+    
+    /* Glass Morphism Effect */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    /* Profile Image Container */
+    .profile-image-container {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .profile-image-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.2) 0%,
+            rgba(0, 0, 0, 0.6) 100%
+        );
+        z-index: 1;
+    }
     /* Custom animations */
     @keyframes float {
         0% { transform: translateY(0px); }

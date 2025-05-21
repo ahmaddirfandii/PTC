@@ -188,7 +188,7 @@
                         </x-dashboard.info-card>
                         
                         <x-dashboard.info-card title="Aktivitas Harian" iconColor="purple" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' />">
-                            <p class="text-3xl font-bold text-gray-800">{{ \App\Models\ActivityLog::where('event', 'login')->where('created_at', '>=', now()->subHours(24))->whereHas('causer', function($query) { $query->whereNotIn('role', ['admin', 'superadmin']); })->distinct('causer_id')->count('causer_id') }}</p>
+                            <p class="text-3xl font-bold text-gray-800">{{ \App\Models\ActivityLog::where('event', 'login')->where('created_at', '>=', now()->subHours(24))->whereHas('causer', function($query) { $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']); })->distinct('causer_id')->count('causer_id') }}</p>
                             <p class="text-sm text-gray-500 mt-2">Pengguna login dalam 24 jam terakhir</p>
                         </x-dashboard.info-card>
                     </div>

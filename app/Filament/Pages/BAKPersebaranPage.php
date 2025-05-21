@@ -51,6 +51,7 @@ class BAKPersebaranPage extends Page
             $count = User::where('role', 'user')
                 ->where('kategori_kerja', 'BAK') // BAK = Semua usia kerja (AKB + AKTB)
                 ->where('domisili_kecamatan', $kecamatan)
+                ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
                 ->count();
             
             $result[] = [
@@ -83,6 +84,7 @@ class BAKPersebaranPage extends Page
                     ->where('kategori_kerja', 'BAK')
                     ->where('domisili_kecamatan', $kecamatan)
                     ->where('domisili_kelurahan', $kelurahan)
+                    ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
                     ->count();
                 
                 $data[] = [

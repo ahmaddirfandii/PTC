@@ -80,7 +80,7 @@ class DashboardController extends Controller
         $totalBAK = User::where('kategori_kerja', 'BAK')->where($nonAdminQuery)->count();
         $totalKuesioner = Kuesioner::count();
         $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->count();
-        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->count();
+        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])->count();
         
         // Data untuk monthly stats chart
         $monthlyStats = [];
@@ -543,7 +543,7 @@ class DashboardController extends Controller
         $totalBAK = User::where('kategori_kerja', 'BAK')->where($nonAdminQuery)->count();
         $totalKuesioner = Kuesioner::count();
         $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->count();
-        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->count();
+        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])->count();
         
         // Data untuk monthly stats chart
         $monthlyStats = [];

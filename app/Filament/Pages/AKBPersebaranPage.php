@@ -62,6 +62,7 @@ class AKBPersebaranPage extends Page
             ->select(['domisili_kecamatan', 'domisili_kelurahan'])
             ->where('role', 'user')
             ->where('kategori_kerja', 'AKB')
+            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
             ->get();
 
         // Buat struktur penampung dengan default 0 untuk setiap kelurahan
