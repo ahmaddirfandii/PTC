@@ -20,6 +20,65 @@
         <main class="flex-1 p-6 lg:p-10">
             <x-dashboard.header :userName="auth()->user()->name" />
 
+            <!-- Informasi Pribadi -->
+            <x-dashboard.section id="informasi-pribadi">
+                <x-dashboard.section-header title="Informasi Pribadi" accentColor="indigo">
+                </x-dashboard.section-header>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div>
+                            <p class="text-sm text-gray-500">NIK</p>
+                            <p class="font-medium text-gray-800">{{ auth()->user()->nik }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Nama Lengkap</p>
+                            <p class="font-medium text-gray-800">{{ auth()->user()->name }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Nomor Telepon</p>
+                            <p class="font-medium text-gray-800">{{ auth()->user()->no_telepon ?? '-' }}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Tempat, Tanggal Lahir</p>
+                            <p class="font-medium text-gray-800">
+                                {{ auth()->user()->tempat_lahir }}, {{ auth()->user()->tanggal_lahir ? \Carbon\Carbon::parse(auth()->user()->tanggal_lahir)->format('d/m/Y') : '-' }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Domisili</p>
+                            <p class="font-medium text-gray-800">
+                                {{ auth()->user()->domisili_kelurahan }}, {{ auth()->user()->domisili_kecamatan }}
+                            </p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Alamat Lengkap</p>
+                            <p class="font-medium text-gray-800">{{ auth()->user()->alamat }}</p>
+                        </div>
+                    </div>
+                    
+                    @if(auth()->user()->kuesioner)
+                    <div class="mt-6 pt-6 border-t border-gray-100">
+                        <h4 class="font-medium text-gray-700 mb-4">Informasi Tambahan</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <p class="text-sm text-gray-500">Minat Bekerja di Luar Negeri</p>
+                                <p class="font-medium text-gray-800">
+                                    {{ auth()->user()->kuesioner->minat_luar_negeri ? 'Ya' : 'Tidak' }}
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500">No. KK</p>
+                                <p class="font-medium text-gray-800">{{ auth()->user()->kuesioner->kk ?? '-' }}</p>
+                            </div>
+                            <div class="md:col-span-2">
+                                <p class="text-sm text-gray-500">Latar Belakang Pendidikan</p>
+                                <p class="font-medium text-gray-800">{{ auth()->user()->kuesioner->latar_belakang_pendidikan ?? '-' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                </x-dashboard.section>
+                
             <!-- Status Pekerjaan Card -->
             <x-dashboard.section id="status-pekerjaan">
                 <x-dashboard.section-header title="Status Pekerjaan" accentColor="green" statusText="Bekerja" statusColor="green" />
@@ -87,65 +146,6 @@
                             <div class="md:col-span-2">
                                 <p class="text-sm text-gray-600">Pengalaman Kerja</p>
                                 <p class="font-medium text-gray-800">{{ auth()->user()->kuesioner->pengalaman_kerja ?? 'Tidak ada pengalaman kerja' }}</p>
-                            </div>
-                        </div>
-                    </div>
-                    @endif
-                </x-dashboard.section>
-
-            <!-- Informasi Pribadi -->
-            <x-dashboard.section id="informasi-pribadi">
-                <x-dashboard.section-header title="Informasi Pribadi" accentColor="indigo">
-                </x-dashboard.section-header>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <div>
-                            <p class="text-sm text-gray-500">NIK</p>
-                            <p class="font-medium text-gray-800">{{ auth()->user()->nik }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Nama Lengkap</p>
-                            <p class="font-medium text-gray-800">{{ auth()->user()->name }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Nomor Telepon</p>
-                            <p class="font-medium text-gray-800">{{ auth()->user()->no_telepon ?? '-' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Tempat, Tanggal Lahir</p>
-                            <p class="font-medium text-gray-800">
-                                {{ auth()->user()->tempat_lahir }}, {{ auth()->user()->tanggal_lahir ? \Carbon\Carbon::parse(auth()->user()->tanggal_lahir)->format('d/m/Y') : '-' }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Domisili</p>
-                            <p class="font-medium text-gray-800">
-                                {{ auth()->user()->domisili_kelurahan }}, {{ auth()->user()->domisili_kecamatan }}
-                            </p>
-                        </div>
-                        <div>
-                            <p class="text-sm text-gray-500">Alamat Lengkap</p>
-                            <p class="font-medium text-gray-800">{{ auth()->user()->alamat }}</p>
-                        </div>
-                    </div>
-                    
-                    @if(auth()->user()->kuesioner)
-                    <div class="mt-6 pt-6 border-t border-gray-100">
-                        <h4 class="font-medium text-gray-700 mb-4">Informasi Tambahan</h4>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <p class="text-sm text-gray-500">Minat Bekerja di Luar Negeri</p>
-                                <p class="font-medium text-gray-800">
-                                    {{ auth()->user()->kuesioner->minat_luar_negeri ? 'Ya' : 'Tidak' }}
-                                </p>
-                            </div>
-                            <div>
-                                <p class="text-sm text-gray-500">No. KK</p>
-                                <p class="font-medium text-gray-800">{{ auth()->user()->kuesioner->kk ?? '-' }}</p>
-                            </div>
-                            <div class="md:col-span-2">
-                                <p class="text-sm text-gray-500">Latar Belakang Pendidikan</p>
-                                <p class="font-medium text-gray-800">{{ auth()->user()->kuesioner->latar_belakang_pendidikan ?? '-' }}</p>
                             </div>
                         </div>
                     </div>

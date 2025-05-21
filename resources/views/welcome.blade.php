@@ -520,7 +520,7 @@
         </div>
         <div class="flex flex-col justify-center text-left w-full">
             <dt class="text-base font-semibold text-gray-700 leading-tight">Email</dt>
-            <dd class="text-lg text-blue-900 font-bold tracking-wide select-all break-all">disnaker@parepare.go.id</dd>
+            <dd class="text-lg text-blue-900 font-bold tracking-wide select-all break-all">disnaker@pareparekota.go.id</dd>
         </div>
     </div>
     <!-- Telepon -->
