@@ -70,7 +70,7 @@ class DashboardController extends Controller
         
         // Exclude admin/superadmin users from all visualizations
         $nonAdminQuery = function($query) {
-            return $query->whereNotIn('role', ['admin', 'superadmin']);
+            return $query->whereNotIn('role', ['admin', 'superadmin', 'kabid', 'kadis']);
         };
         
         // Data dasar untuk dashboard
@@ -151,6 +151,7 @@ class DashboardController extends Controller
         $users = User::select(['domisili_kecamatan', 'domisili_kelurahan', 'kategori_kerja'])
             ->whereNotNull('domisili_kecamatan')
             ->whereNotNull('domisili_kelurahan')
+            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])            
             ->get();
             
         // Buat struktur penampung dengan default 0 untuk setiap kelurahan
@@ -365,7 +366,7 @@ class DashboardController extends Controller
             $loginCounts[] = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin']);
+                    $query->whereNotIn('role', ['admin', 'superadmin', 'kabid', 'kadis']);
                 })
                 ->count();
             
@@ -412,7 +413,7 @@ class DashboardController extends Controller
             $logins = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin']);
+                    $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
                 })
                 ->count();
                 
@@ -532,7 +533,7 @@ class DashboardController extends Controller
         
         // Exclude admin/superadmin users from all visualizations
         $nonAdminQuery = function($query) {
-            return $query->whereNotIn('role', ['admin', 'superadmin']);
+            return $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
         };
         
         // Data dasar untuk dashboard
@@ -584,6 +585,7 @@ class DashboardController extends Controller
         $users = User::select(['domisili_kecamatan', 'domisili_kelurahan', 'kategori_kerja'])
             ->whereNotNull('domisili_kecamatan')
             ->whereNotNull('domisili_kelurahan')
+            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
             ->get();
             
         // Buat struktur penampung dengan default 0 untuk setiap kelurahan
@@ -824,7 +826,7 @@ class DashboardController extends Controller
             $loginCounts[] = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin']);
+                    $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
                 })
                 ->count();
             
@@ -872,7 +874,7 @@ class DashboardController extends Controller
             $logins = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin']);
+                    $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
                 })
                 ->count();
                 
