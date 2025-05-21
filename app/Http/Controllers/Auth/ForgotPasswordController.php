@@ -54,15 +54,6 @@ class ForgotPasswordController extends Controller
             
             // Create forgot password request with user data
             $forgotPasswordRequest = ForgotPasswordRequest::create([
-                'nik' => $request->nik,
-                'nama_lengkap' => $request->nama_lengkap,
-                'nomor_telepon' => $request->nomor_telepon,
-                'ktp_file' => $ktpPath,  // Store the full path
-                'status' => 'pending'
-            ]);
-
-            // Create forgot password request with user data
-            $forgotPasswordRequest = ForgotPasswordRequest::create([
                 'nik' => $validated['nik'],
                 'nama_lengkap' => $validated['nama_lengkap'],
                 'nomor_telepon' => $validated['nomor_telepon'],

@@ -14,32 +14,34 @@ return new class extends Migration
     public function up(): void
     {
         // Add new roles for Kadis (Kepala Dinas) and Kabid (Kepala Bidang)
-        if (!Role::where('name', 'kadis')->exists()) {
-            Role::create(['name' => 'kadis', 'guard_name' => 'web']);
+        $kadisRole = Role::firstOrCreate(
+            ['name' => 'kadis'],
+            ['guard_name' => 'web']
+        );
+        
+        $kabidRole = Role::firstOrCreate(
+            ['name' => 'kabid'],
+            ['guard_name' => 'web']
+        );
+        
+        // Add permissions for accessing visualization dashboards and statistics
+        $permissions = [
+            'view_visualization_dashboard',
+            'view_statistics'
+        ];
+        
+        $permissionIds = [];
+        foreach ($permissions as $permission) {
+            $permissionModel = Permission::firstOrCreate(
+                ['name' => $permission, 'guard_name' => 'web'],
+                ['name' => $permission, 'guard_name' => 'web']
+            );
+            $permissionIds[] = $permissionModel->id;
         }
         
-        if (!Role::where('name', 'kabid')->exists()) {
-            Role::create(['name' => 'kabid', 'guard_name' => 'web']);
-        }
-        
-        // Add permission for accessing visualization dashboards
-        if (!Permission::where('name', 'view_visualization_dashboard')->exists()) {
-            Permission::create(['name' => 'view_visualization_dashboard', 'guard_name' => 'web']);
-        }
-        
-        // Assign the new permission to the roles
-        $kadisRole = Role::where('name', 'kadis')->first();
-        $kabidRole = Role::where('name', 'kabid')->first();
-        
-        if ($kadisRole) {
-            $kadisRole->givePermissionTo('view_visualization_dashboard');
-            $kadisRole->givePermissionTo('view_statistics');
-        }
-        
-        if ($kabidRole) {
-            $kabidRole->givePermissionTo('view_visualization_dashboard');
-            $kabidRole->givePermissionTo('view_statistics');
-        }
+        // Sync permissions to avoid duplicates
+        $kadisRole->syncPermissions($permissions);
+        $kabidRole->syncPermissions($permissions);
     }
 
     /**

@@ -5,12 +5,15 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\ForgotPasswordRequestResource\Pages;
 use App\Filament\Resources\ForgotPasswordRequestResource\RelationManagers;
 use App\Models\ForgotPasswordRequest;
+use App\Models\User;
+use App\Services\ActivityLogService;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
@@ -108,7 +111,20 @@ class ForgotPasswordRequestResource extends Resource
                     ]),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->after(function (Model $record) {
+                        ActivityLogService::logCustom(
+                            'updated',
+                            'ForgotPasswordRequest',
+                            $record->id,
+                            [
+                                'message' => 'Permintaan reset password diperbarui',
+                                'status' => $record->status,
+                                'user_id' => $record->user_id,
+                                'user_name' => $record->nama_lengkap,
+                            ]
+                        );
+                    }),
                 Tables\Actions\Action::make('reset_password')
                     ->label('Reset Password')
                     ->color('success')
@@ -124,6 +140,18 @@ class ForgotPasswordRequestResource extends Resource
                             $user->password = Hash::make($newPassword);
                             $user->save();
 
+                            // Log the password reset
+                            ActivityLogService::logCustom(
+                                'password_reset',
+                                'User',
+                                $user->id,
+                                [
+                                    'message' => 'Password user berhasil direset',
+                                    'reset_by' => Auth::user()->nama_lengkap,
+                                    'reset_at' => now()->toDateTimeString(),
+                                ]
+                            );
+
                             // Update request status
                             $record->status = 'approved';
                             $record->keterangan = 'Password berhasil direset';
@@ -131,6 +159,19 @@ class ForgotPasswordRequestResource extends Resource
                             $record->reset_by = Auth::user()->nama_lengkap;
                             $record->reset_at = now();
                             $record->save();
+
+                            // Log the request update
+                            ActivityLogService::logCustom(
+                                'updated',
+                                'ForgotPasswordRequest',
+                                $record->id,
+                                [
+                                    'message' => 'Status permintaan reset password diubah menjadi approved',
+                                    'status' => 'approved',
+                                    'user_id' => $user->id,
+                                    'user_name' => $user->nama_lengkap,
+                                ]
+                            );
 
                             // Prepare message for admin
                             $message = "Password berhasil direset untuk user {$user->nama_lengkap} (NIK: {$user->nik})\n";
@@ -151,9 +192,35 @@ class ForgotPasswordRequestResource extends Resource
                     ->visible(function (ForgotPasswordRequest $record) {
                         return $record->status === 'pending' && $record->user_id !== null;
                     }),
+                Tables\Actions\DeleteAction::make()
+                    ->after(function (Model $record) {
+                        ActivityLogService::logCustom(
+                            'deleted',
+                            'ForgotPasswordRequest',
+                            $record->id,
+                            [
+                                'message' => 'Permintaan reset password dihapus',
+                                'user_name' => $record->nama_lengkap,
+                                'status' => $record->status,
+                            ]
+                        );
+                    }),
             ])
             ->bulkActions([
-                Tables\Actions\DeleteBulkAction::make(),
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->after(function (Model $record) {
+                            ActivityLogService::logCustom(
+                                'deleted',
+                                'ForgotPasswordRequest',
+                                $record->id,
+                                [
+                                    'message' => 'Beberapa permintaan reset password dihapus',
+                                    'action' => 'bulk_delete',
+                                ]
+                            );
+                        }),
+                ]),
             ]);
     }
 
@@ -178,41 +245,6 @@ class ForgotPasswordRequestResource extends Resource
         return [
             Actions\EditAction::make(),
             Actions\DeleteAction::make(),
-            Actions\Action::make('reset_password')
-                ->label('Reset Password')
-                ->icon('heroicon-o-key')
-                ->requiresConfirmation()
-                ->modalHeading('Reset Password User')
-                ->modalSubheading('Apakah Anda yakin ingin mereset password user ini?')
-                ->modalIcon('heroicon-o-key')
-                ->action(function (Actions\Action $action, ForgotPasswordRequest $record) {
-                    $user = $record->user;
-                    if ($user) {
-                        $newPassword = Str::random(8);
-                        $user->password = Hash::make($newPassword);
-                        $user->save();
-
-                        // Notify user about new password
-                        $user->notify(new PasswordResetNotification($newPassword));
-
-                        // Update request status
-                        $record->status = 'approved';
-                        $record->keterangan = 'Password berhasil direset';
-                        $record->save();
-
-                        return Action::redirect(
-                            route('filament.admin.pages.dashboard'),
-                            notification: \Filament\Notifications\Notification::make()
-                                ->title('Password Berhasil Direset')
-                                ->success()
-                                ->body('Password user telah berhasil direset dan dikirim ke email user.')
-                                ->send()
-                        );
-                    }
-                })
-                ->visible(function (ForgotPasswordRequest $record) {
-                    return $record->status === 'pending' && $record->user_id !== null;
-                }),
         ];
     }
 }

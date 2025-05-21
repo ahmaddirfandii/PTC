@@ -34,7 +34,12 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($permissions as $permission) {
-            Permission::create(['name' => $permission]);
+            if (!Permission::where('name', $permission)->where('guard_name', 'web')->exists()) {
+                Permission::create([
+                    'name' => $permission,
+                    'guard_name' => 'web'
+                ]);
+            }
         }
 
         // Create SuperAdmin account (for Filament)
@@ -44,7 +49,6 @@ class RoleSeeder extends Seeder
             'name' => 'Super Admin Disnaker',
             'password' => Hash::make('password'),
             'no_telepon' => '081234567890',
-            
             'tempat_lahir' => 'Parepare',
             'tanggal_lahir' => '1990-01-01',
             'domisili_kecamatan' => 'Kecamatan Parepare',
@@ -53,6 +57,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'IRT',
             'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'super_admin',
             'bidang' => null
         ])->assignRole('super_admin');
@@ -72,6 +77,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'IRT',
             'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'admin',
             'bidang' => 'SEKRETARIAT'
         ])->assignRole('admin');
@@ -92,6 +98,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Mahasiswa',
             'kategori_kerja' => 'AKB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -111,6 +118,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'IRT',
             'kategori_kerja' => 'AKTB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -130,6 +138,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Siswa',
             'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -149,6 +158,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Mahasiswa',
             'kategori_kerja' => 'AKB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -167,6 +177,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Mahasiswa',
             'kategori_kerja' => 'AKB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -186,6 +197,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'IRT',
             'kategori_kerja' => 'AKTB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -204,6 +216,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'IRT',
             'kategori_kerja' => 'AKTB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -223,6 +236,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Siswa',
             'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -241,6 +255,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Siswa',
             'kategori_kerja' => 'BAK',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -260,6 +275,7 @@ class RoleSeeder extends Seeder
             'profesi' => 'Mahasiswa',
             'kategori_kerja' => 'AKB',
             'status_profesi_lain' => false,
+            'profesi_lain' => null,
             'role' => 'user',
             'bidang' => null
         ]);
@@ -273,6 +289,7 @@ class RoleSeeder extends Seeder
             'tempat_lahir' => 'Makassar',
             'tanggal_lahir' => '2003-11-11',
             'domisili_kecamatan' => 'Ujung',
+            'profesi_lain' => null,
             'domisili_kelurahan' => 'Lapadde',
             'alamat' => 'Jl. AKB 5',
             'profesi' => 'Mahasiswa',

@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 
 class KadisKabidSeeder extends Seeder
 {
@@ -15,17 +16,36 @@ class KadisKabidSeeder extends Seeder
      */
     public function run(): void
     {
-        // Ensure the roles exist
-        if (!Role::where('name', 'kadis')->exists()) {
-            Role::create(['name' => 'kadis']);
+        // Ensure the roles exist with guard_name
+        $kadisRole = Role::firstOrCreate(
+            ['name' => 'kadis'],
+            ['guard_name' => 'web']
+        );
+        
+        $kabidRole = Role::firstOrCreate(
+            ['name' => 'kabid'],
+            ['guard_name' => 'web']
+        );
+        
+        // Ensure permissions exist
+        $permissions = [
+            'view_visualization_dashboard',
+            'view_statistics'
+        ];
+        
+        foreach ($permissions as $permission) {
+            Permission::firstOrCreate(
+                ['name' => $permission, 'guard_name' => 'web'],
+                ['name' => $permission, 'guard_name' => 'web']
+            );
         }
         
-        if (!Role::where('name', 'kabid')->exists()) {
-            Role::create(['name' => 'kabid']);
-        }
+        // Sync permissions to roles
+        $kadisRole->syncPermissions($permissions);
+        $kabidRole->syncPermissions($permissions);
         
         // Create Kepala Dinas (Kadis) user if not exists
-        $kadisNIK = '7371120101700001';
+        $kadisNIK = '737112010170001'; // 15 karakter
         $kadisEmail = 'kadis@disnaker.parepare.go.id';
         
         if (!User::where('nik', $kadisNIK)->exists() && !User::where('email', $kadisEmail)->exists()) {
@@ -48,13 +68,14 @@ class KadisKabidSeeder extends Seeder
                 'bidang' => 'SEKRETARIAT' // Using valid ENUM value for bidang
             ]);
             $kadis->assignRole('kadis');
-            echo "Created Kadis user \n";
+            echo "Created Kadis user\n";
+            flush();
         } else {
             // User already exists, assign the role if needed
             $kadis = User::where('nik', $kadisNIK)->orWhere('email', $kadisEmail)->first();
             if ($kadis && !$kadis->hasRole('kadis')) {
                 $kadis->assignRole('kadis');
-                echo "Assigned 'kadis' role to existing user \n";
+                echo "Assigned 'kadis' role to existing user \n\n";
             } else {
                 echo "Kadis user already exists \n";
             }
@@ -72,7 +93,7 @@ class KadisKabidSeeder extends Seeder
         
         $counter = 1;
         foreach ($bidangList as $bidangCode => $bidangName) {
-            $kabidNIK = '737112010180000' . $counter;
+            $kabidNIK = '73711201018000' . str_pad($counter, 2, '0', STR_PAD_LEFT); // 16 karakter
             $kabidEmail = 'kabid.' . strtolower(str_replace('_', '', $bidangCode)) . '@disnaker.parepare.go.id';
             
             // Check if user already exists
@@ -97,6 +118,7 @@ class KadisKabidSeeder extends Seeder
                 ]);
                 $kabid->assignRole('kabid');
                 echo "Created Kabid user for {$bidangName}\n";
+                flush();
             } else {
                 // User already exists, assign the role if needed
                 $kabid = User::where('nik', $kabidNIK)->orWhere('email', $kabidEmail)->first();
