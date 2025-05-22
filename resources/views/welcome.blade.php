@@ -753,7 +753,7 @@
                 alt: 'Walikota Parepare',
                 title: 'Wali Kota dan Wakil Wali Kota',
                 subtitle: 'Kota Parepare',
-                description: 'Selamat Datang di Portal Resmi Pemerintah Kota Parepare. Mari bersama-sama membangun kota yang lebih baik.'
+                description: 'Selamat Datang di Portal Resmi Pemerintah Kota Parepare. Mari bersama-sama membangun kota Parepare yang progresif dan berdaya saing global.'
             }
         ];
         

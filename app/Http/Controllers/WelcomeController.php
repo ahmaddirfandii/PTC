@@ -27,8 +27,9 @@ class WelcomeController extends Controller
         $jumlahLowongan = InformasiLowongan::count();
             
         // Hitung jumlah penduduk usia kerja (AKB, AKTB, BKA)
-        $kategoriKerja = ['AKB', 'AKTB', 'BKA'];
+        $kategoriKerja = ['AKB', 'AKTB', 'BAK'];
         $jumlahPendudukUsiaKerja = User::whereIn('kategori_kerja', $kategoriKerja)
+            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
             ->count();
 
         return view('welcome', [
@@ -38,4 +39,4 @@ class WelcomeController extends Controller
             'jumlahPendudukUsiaKerja' => $jumlahPendudukUsiaKerja
         ]);
     }
-};
+}
