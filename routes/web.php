@@ -45,16 +45,19 @@ Route::middleware(['auth'])->group(function () {
 });
 
 // Kadis (Kepala Dinas) routes
-Route::middleware(['auth', RedirectIfRoleMismatch::class . ':kadis'])->group(function () {
+Route::middleware(['auth', 'role:kadis'])->group(function () {
     Route::get('/kadis/dashboard', [DashboardController::class, 'kadis'])->name('kadis.dashboard');
 });
 
 // Kabid (Kepala Bidang) routes
-Route::middleware(['auth', RedirectIfRoleMismatch::class . ':kabid'])->group(function () {
+Route::middleware(['auth', 'role:kabid'])->group(function () {
     Route::get('/kabid/dashboard', [DashboardController::class, 'kabid'])->name('kabid.dashboard');
 });
 
-Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(function () {
+// User routes (AKB, AKTB, BAK)
+Route::middleware(['auth', 'role:user,akb,aktb,bak'])->group(function () {
+    // AKB Dashboard
+    Route::get('/akb/dashboard', [DashboardController::class, 'akb'])->name('dashboard.akb');
 
     // Status pekerjaan routes
     Route::get('/status-pekerjaan', [AuthController::class, 'statusPekerjaan'])->name('status-pekerjaan');
@@ -72,8 +75,13 @@ Route::middleware(['auth', RedirectIfRoleMismatch::class . ':user'])->group(func
     Route::post('/kuesioner', [KuesionerController::class, 'store'])->name('kuesioner.store');
     
     // Lowongan pekerjaan routes
-    Route::get('/lowongan', [LowonganController::class, 'index'])->name('lowongan.index');
-    Route::get('/lowongan/{id}', [LowonganController::class, 'show'])->name('lowongan.show');
+    Route::get('/lowongan', [\App\Http\Controllers\AKB\LowonganController::class, 'index'])->name('lowongan.index');
+    Route::get('/lowongan/create', [\App\Http\Controllers\AKB\LowonganController::class, 'create'])->name('lowongan.create');
+    Route::post('/lowongan', [\App\Http\Controllers\AKB\LowonganController::class, 'store'])->name('lowongan.store');
+    Route::get('/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'show'])->name('lowongan.show');
+    Route::get('/lowongan/{id}/edit', [\App\Http\Controllers\AKB\LowonganController::class, 'edit'])->name('lowongan.edit');
+    Route::put('/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'update'])->name('lowongan.update');
+    Route::delete('/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'destroy'])->name('lowongan.destroy');
     
     // Pengaduan routes
     Route::resource('pengaduan', PengaduanController::class)->only(['index', 'create', 'store', 'show']);
