@@ -19,6 +19,10 @@ Route::post('/login', [AuthController::class, 'authenticate'])->name('authentica
 Route::get('/register', [AuthController::class, 'register'])->name('register');
 Route::post('/register', [AuthController::class, 'store'])->name('store');
 
+// Public lowongan routes
+Route::get('/lowongan/public', [LowonganController::class, 'index'])->name('lowongan.public');
+Route::get('/lowongan/public/{id}', [LowonganController::class, 'show'])->name('lowongan.public.show');
+
 // Forgot Password Routes
 Route::get('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showForgotPasswordForm'])->name('forgot-password');
 Route::post('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->name('forgot-password.store');

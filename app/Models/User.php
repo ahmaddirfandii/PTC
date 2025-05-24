@@ -57,6 +57,16 @@ class User extends Authenticatable
     {
         return $this->hasMany(Pengaduan::class);
     }
+    
+    /**
+     * Get all of the informasi lowongan for the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function informasiLowongans()
+    {
+        return $this->hasMany(InformasiLowongan::class);
+    }
 
     /**
      * Get the user's role with a default value.

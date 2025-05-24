@@ -9,7 +9,9 @@ class LowonganController extends Controller
 {
     public function index()
     {
+        // Only show job listings with both 'aktif' status and 'Diterima' keterangan
         $lowongans = InformasiLowongan::where('status', 'aktif')
+            ->where('keterangan', 'Diterima')
             ->orderBy('tanggal', 'desc')
             ->paginate(9);
         
@@ -23,8 +25,10 @@ class LowonganController extends Controller
         $lowongan = InformasiLowongan::findOrFail($id);
         
         // Ambil beberapa lowongan lainnya untuk rekomendasi
+        // Only show job listings with both 'aktif' status and 'Diterima' keterangan
         $relatedJobs = InformasiLowongan::where('id', '!=', $id)
             ->where('status', 'aktif')
+            ->where('keterangan', 'Diterima')
             ->latest('tanggal')
             ->take(3)
             ->get();

@@ -36,6 +36,7 @@ use Filament\Tables\Actions\RestoreBulkAction;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Log;
+use Filament\Notifications\Notification;
 
 class InformasiLowonganResource extends Resource
 {
@@ -161,6 +162,24 @@ class InformasiLowonganResource extends Resource
                                     ])
                                     ->default('aktif')
                                     ->helperText('Status lowongan untuk keperluan filtering'),
+                                
+                                Select::make('keterangan')
+                                    ->label('Keterangan')
+                                    ->options([
+                                        'Diterima' => 'Diterima',
+                                        'Ditolak' => 'Ditolak',
+                                    ])
+                                    ->default(function ($record) {
+                                        // Check if this is a new record or an existing one
+                                        if (!$record) {
+                                            // For new records, set default based on user role
+                                            return auth()->user()->hasRole('admin') || auth()->user()->hasRole('super_admin') ? 'Diterima' : 'Ditolak';
+                                        }
+                                        
+                                        // For existing records, keep the current value
+                                        return $record->keterangan;
+                                    })
+                                    ->helperText('Keterangan status persetujuan lowongan'),
                             ]),
                     ])
                     ->collapsible(),
@@ -261,6 +280,13 @@ class InformasiLowonganResource extends Resource
                     ->searchable()
                     ->sortable(),
                 
+                TextColumn::make('user.name')
+                    ->label('Dibuat Oleh')
+                    ->description(fn (InformasiLowongan $record): ?string => $record->user_id ? 'User AKB' : ($record->admin_id ? 'Admin' : null))
+                    ->searchable()
+                    ->sortable()
+                    ->toggleable(),
+                
                 TextColumn::make('lokasi')
                     ->label('Lokasi')
                     ->searchable()
@@ -273,6 +299,14 @@ class InformasiLowonganResource extends Resource
                         'danger' => fn ($state): bool => $state === 'ditutup',
                     ])
                     ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->sortable(),
+                    
+                BadgeColumn::make('keterangan')
+                    ->label('Keterangan')
+                    ->colors([
+                        'success' => fn ($state): bool => $state === 'Diterima',
+                        'danger' => fn ($state): bool => $state === 'Ditolak',
+                    ])
                     ->sortable(),
                 
                 BadgeColumn::make('jenis_pekerjaan')
@@ -440,6 +474,92 @@ class InformasiLowonganResource extends Resource
                     )),
                 EditAction::make(),
                 DeleteAction::make(),
+                
+                // Quick approval action for AKB user submissions
+                Tables\Actions\Action::make('approve')
+                    ->label('Setujui')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->visible(fn (InformasiLowongan $record): bool => 
+                        // Only show for AKB user submissions that are not already approved
+                        !empty($record->user_id) && $record->keterangan !== 'Diterima')
+                    ->modalHeading('Setujui Lowongan')
+                    ->modalDescription('Lowongan akan disetujui dan akan terlihat oleh publik jika statusnya aktif.')
+                    ->modalSubmitActionLabel('Setujui')
+                    ->modalIcon('heroicon-o-check-circle')
+                    ->form([
+                        Forms\Components\Select::make('status')
+                            ->label('Status Lowongan')
+                            ->options([
+                                'aktif' => 'Aktif',
+                                'ditutup' => 'Ditutup',
+                            ])
+                            ->default('aktif')
+                            ->required()
+                            ->helperText('Lowongan akan terlihat oleh publik jika statusnya aktif'),
+                    ])
+                    ->action(function (InformasiLowongan $record, array $data): void {
+                        $record->update([
+                            'keterangan' => 'Diterima',
+                            'status' => $data['status'],
+                        ]);
+                        
+                        Notification::make()
+                            ->title('Lowongan berhasil disetujui')
+                            ->success()
+                            ->send();
+                    }),
+                    
+                // Quick rejection action for AKB user submissions
+                Tables\Actions\Action::make('reject')
+                    ->label('Tolak')
+                    ->icon('heroicon-o-x-circle')
+                    ->color('danger')
+                    ->visible(fn (InformasiLowongan $record): bool => 
+                        // Only show for AKB user submissions that are not already rejected
+                        !empty($record->user_id) && $record->keterangan !== 'Ditolak')
+                    ->modalHeading('Tolak Lowongan')
+                    ->modalDescription('Lowongan akan ditolak dan tidak akan terlihat oleh publik.')
+                    ->modalSubmitActionLabel('Tolak')
+                    ->modalIcon('heroicon-o-x-circle')
+                    ->form([
+                        Forms\Components\Textarea::make('rejection_reason')
+                            ->label('Alasan Penolakan')
+                            ->placeholder('Berikan alasan mengapa lowongan ini ditolak')
+                            ->helperText('Alasan ini akan ditampilkan kepada user yang membuat lowongan')
+                            ->required(),
+                    ])
+                    ->action(function (InformasiLowongan $record, array $data): void {
+                        $record->update([
+                            'keterangan' => 'Ditolak',
+                            'status' => 'ditutup', // Automatically set status to closed when rejected
+                            'rejection_reason' => $data['rejection_reason'], // Store the rejection reason
+                        ]);
+                        
+                        Notification::make()
+                            ->title('Lowongan berhasil ditolak')
+                            ->success()
+                            ->send();
+                    }),
+                    
+                // Set to processing action
+                Tables\Actions\Action::make('process')
+                    ->label('Proses')
+                    ->icon('heroicon-o-clock')
+                    ->color('warning')
+                    ->visible(fn (InformasiLowongan $record): bool => 
+                        // Only show for AKB user submissions that are not in processing
+                        !empty($record->user_id) && $record->keterangan !== 'Diproses')
+                    ->action(function (InformasiLowongan $record): void {
+                        $record->update([
+                            'keterangan' => 'Diproses',
+                        ]);
+                        
+                        Notification::make()
+                            ->title('Lowongan diubah ke status Diproses')
+                            ->success()
+                            ->send();
+                    }),
             ])
             ->bulkActions([
                 BulkActionGroup::make([

@@ -50,6 +50,7 @@ class InformasiLowongan extends Model
         'tanggal',
         'deskripsi',
         'admin_id',
+        'user_id', // ID pengguna AKB yang membuat lowongan
         'jenis_lowongan', // 'dalam_negeri' atau 'luar_negeri'
         'perusahaan',
         'lokasi',
@@ -62,6 +63,8 @@ class InformasiLowongan extends Model
         'kontak',
         'poster',
         'status', // 'aktif' atau 'ditutup'
+        'keterangan', // 'Diterima' atau 'Ditolak'
+        'rejection_reason', // Alasan penolakan lowongan oleh admin
     ];
 
     protected $casts = [
@@ -72,5 +75,10 @@ class InformasiLowongan extends Model
     public function admin()
     {
         return $this->belongsTo(Admin::class);
+    }
+    
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }
