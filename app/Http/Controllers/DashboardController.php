@@ -31,6 +31,7 @@ class DashboardController extends Controller
 
         $kuesioner = $user->kuesioner; // Check if the user has filled the questionnaire
         $lowongans = InformasiLowongan::where('status', 'aktif')
+            ->where('keterangan', 'Diterima')
             ->orderBy('tanggal', 'desc')
             ->get();
 
