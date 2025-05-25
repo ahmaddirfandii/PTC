@@ -24,12 +24,16 @@ class WelcomeController extends Controller
             ->get();
             
         // Hitung jumlah lowongan yang aktif (asumsikan semua lowongan aktif)
-        $jumlahLowongan = InformasiLowongan::count();
+        $jumlahLowongan = InformasiLowongan::where('status', 'aktif')
+        ->where('keterangan', 'Diterima')
+        ->orderBy('tanggal', 'desc')
+        ->count();
             
-        // Hitung jumlah penduduk usia kerja (AKB, AKTB, BKA)
+        // Hitung jumlah penduduk usia kerja (AKB, AKTB, BAK)
         $kategoriKerja = ['AKB', 'AKTB', 'BAK'];
         $jumlahPendudukUsiaKerja = User::whereIn('kategori_kerja', $kategoriKerja)
-            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
+            ->whereNotIn('role', ['admin', 'super_admin', 'kadis', 'kabid'])
+            ->whereNotNull('kategori_kerja')
             ->count();
 
         return view('welcome', [

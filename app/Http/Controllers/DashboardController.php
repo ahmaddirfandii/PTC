@@ -14,20 +14,12 @@ class DashboardController extends Controller
     public function index()
     {
         $user = auth()->user();
-        
-        // Check if user has any of the allowed roles
-        $allowedRoles = ['user', 'akb'];
-        $userRoles = $user->getRoleNames()->toArray();
-        
-        // If user doesn't have any of the allowed roles, deny access
-        if (empty(array_intersect($allowedRoles, $userRoles))) {
-            abort(403, 'Anda tidak berhak mengakses dashboard ini.');
+        // Hanya user yang memiliki satu role yaitu 'user' saja yang boleh akses
+        if ($user->getRoleNames()->count() !== 1 || !$user->hasRole('user')) {
+            abort(403, 'Anda tidak berhak mengakses dashboard user.');
         }
         
-        // Redirect to the appropriate dashboard based on user role
-        if ($user->hasRole('akb')) {
-            return redirect()->route('dashboard.akb');
-        }
+        $user = auth()->user();
         
         // Tentukan view berdasarkan kategori_kerja
         $view = match($user->kategori_kerja) {
@@ -39,7 +31,6 @@ class DashboardController extends Controller
 
         $kuesioner = $user->kuesioner; // Check if the user has filled the questionnaire
         $lowongans = InformasiLowongan::where('status', 'aktif')
-            ->where('keterangan', 'Diterima')
             ->orderBy('tanggal', 'desc')
             ->get();
 
@@ -66,52 +57,6 @@ class DashboardController extends Controller
     }
     
     /**
-     * Dashboard Khusus AKB (Angkatan Kerja Baru)
-     */
-    public function akb()
-    {
-        $user = auth()->user();
-        
-        // Hanya user dengan role 'akb' yang boleh akses
-        if (!$user->hasRole('akb')) {
-            abort(403, 'Anda tidak berhak mengakses dashboard AKB.');
-        }
-        
-        $kuesioner = $user->kuesioner;
-        $lowongans = InformasiLowongan::where('status', 'aktif')
-            ->where('keterangan', 'Diterima')
-            ->orderBy('tanggal', 'desc')
-            ->get();
-            
-        // Ambil data lowongan yang dibuat oleh user AKB ini
-        $lowonganSaya = InformasiLowongan::where('admin_id', $user->id)
-            ->orderBy('created_at', 'desc')
-            ->paginate(5);
-            
-        // Cek apakah ada sesi notifikasi kuesioner
-        $showKuesionerNotification = session('kuesioner_terisi', false);
-        
-        // Hapus session kuesioner_terisi agar tidak muncul lagi pada refresh berikutnya
-        if ($showKuesionerNotification) {
-            session()->forget('kuesioner_terisi');
-        }
-        
-        // Ambil data pengaduan user
-        $pengaduan = Pengaduan::where('user_id', $user->id)
-            ->orderBy('created_at', 'desc')
-            ->get();
-        
-        return view('dashboard.akb', [
-            'user' => $user,
-            'kuesioner' => $kuesioner,
-            'lowongans' => $lowongans,
-            'lowonganSaya' => $lowonganSaya,
-            'pengaduan' => $pengaduan,
-            'showKuesionerNotification' => $showKuesionerNotification,
-        ]);
-    }
-    
-    /**
      * Dashboard Khusus Kepala Dinas (Kadis)
      */
     public function kadis()
@@ -125,7 +70,7 @@ class DashboardController extends Controller
         
         // Exclude admin/superadmin users from all visualizations
         $nonAdminQuery = function($query) {
-            return $query->whereNotIn('role', ['admin', 'superadmin', 'kabid', 'kadis']);
+            return $query->whereNotIn('role', ['admin', 'superadmin']);
         };
         
         // Data dasar untuk dashboard
@@ -135,7 +80,7 @@ class DashboardController extends Controller
         $totalBAK = User::where('kategori_kerja', 'BAK')->where($nonAdminQuery)->count();
         $totalKuesioner = Kuesioner::count();
         $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->count();
-        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])->count();
+        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->count();
         
         // Data untuk monthly stats chart
         $monthlyStats = [];
@@ -206,7 +151,6 @@ class DashboardController extends Controller
         $users = User::select(['domisili_kecamatan', 'domisili_kelurahan', 'kategori_kerja'])
             ->whereNotNull('domisili_kecamatan')
             ->whereNotNull('domisili_kelurahan')
-            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])            
             ->get();
             
         // Buat struktur penampung dengan default 0 untuk setiap kelurahan
@@ -421,7 +365,7 @@ class DashboardController extends Controller
             $loginCounts[] = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin', 'kabid', 'kadis']);
+                    $query->whereNotIn('role', ['admin', 'superadmin']);
                 })
                 ->count();
             
@@ -468,7 +412,7 @@ class DashboardController extends Controller
             $logins = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
+                    $query->whereNotIn('role', ['admin', 'superadmin']);
                 })
                 ->count();
                 
@@ -588,7 +532,7 @@ class DashboardController extends Controller
         
         // Exclude admin/superadmin users from all visualizations
         $nonAdminQuery = function($query) {
-            return $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
+            return $query->whereNotIn('role', ['admin', 'superadmin']);
         };
         
         // Data dasar untuk dashboard
@@ -598,7 +542,7 @@ class DashboardController extends Controller
         $totalBAK = User::where('kategori_kerja', 'BAK')->where($nonAdminQuery)->count();
         $totalKuesioner = Kuesioner::count();
         $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->count();
-        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])->count();
+        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->count();
         
         // Data untuk monthly stats chart
         $monthlyStats = [];
@@ -640,7 +584,6 @@ class DashboardController extends Controller
         $users = User::select(['domisili_kecamatan', 'domisili_kelurahan', 'kategori_kerja'])
             ->whereNotNull('domisili_kecamatan')
             ->whereNotNull('domisili_kelurahan')
-            ->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid'])
             ->get();
             
         // Buat struktur penampung dengan default 0 untuk setiap kelurahan
@@ -881,7 +824,7 @@ class DashboardController extends Controller
             $loginCounts[] = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
+                    $query->whereNotIn('role', ['admin', 'superadmin']);
                 })
                 ->count();
             
@@ -929,7 +872,7 @@ class DashboardController extends Controller
             $logins = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']);
+                    $query->whereNotIn('role', ['admin', 'superadmin']);
                 })
                 ->count();
                 

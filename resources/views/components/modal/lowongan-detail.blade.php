@@ -87,15 +87,15 @@
             x-transition:leave="transition ease-in duration-200" 
             x-transition:leave-start="opacity-100 transform scale-100" 
             x-transition:leave-end="opacity-0 transform scale-95" 
-            class="relative z-50 w-full max-w-5xl mx-auto overflow-hidden w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            class="relative z-50 w-full max-w-3xl mx-auto my-20 max-h-[calc(100vh-10rem)] overflow-y-auto rounded-2xl shadow-2xl">
             
             <!-- Loading State -->
-            <div x-show="isLoading" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10">
+            <div x-show="isLoading" class="absolute inset-0 flex items-center justify-center bg-white bg-opacity-75 z-10 rounded-2xl">
                 <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-500"></div>
             </div>
             
             <!-- Modal Header with Close Button -->
-            <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 relative rounded-t-2xl shadow-lg">
+            <div class="px-4 sm:px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 relative rounded-t-2xl shadow-lg">
                 <button @click="open = false" class="absolute top-3 right-4 text-white hover:text-indigo-200 transition-colors group">
                     <svg class="w-6 h-6 group-hover:rotate-90 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
@@ -174,9 +174,9 @@
             </div>
             
             <!-- Modal Body -->
-            <div class="p-6 bg-white overflow-y-auto rounded-b-2xl shadow-lg">
+            <div class="p-4 sm:p-6 bg-white overflow-y-auto rounded-b-2xl shadow-lg">
                 <template x-if="lowongan">
-                    <div class="flex flex-col space-y-6">
+                    <div class="flex flex-col space-y-4 sm:space-y-6">
                         <!-- Job Image -->
                         <template x-if="lowongan.poster">
                             <div class="mb-6">
@@ -329,7 +329,6 @@
                                 </div>
                             </div>
                         </template>
-                        </div>
                     </div>
                 </template>
             </div>
