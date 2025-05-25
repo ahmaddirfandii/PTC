@@ -3,23 +3,37 @@ document.addEventListener('DOMContentLoaded', function () {
     const mobileMenuButton = document.getElementById('mobile-menu-button');
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
+    const html = document.documentElement;
+    const themeColor = document.body.getAttribute('data-theme-color') || 'blue';
     
     // Function to close sidebar
     function closeSidebar() {
+        if (!sidebar) return;
+        
         sidebar.classList.add('-translate-x-full');
-        sidebarOverlay.classList.add('hidden');
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.add('hidden');
+        }
+        html.classList.remove('overflow-hidden');
         document.body.classList.remove('overflow-hidden');
     }
     
     // Function to open sidebar
     function openSidebar() {
+        if (!sidebar) return;
+        
         sidebar.classList.remove('-translate-x-full');
-        sidebarOverlay.classList.remove('hidden');
-        document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.remove('hidden');
+        }
+        html.classList.add('overflow-hidden');
+        document.body.classList.add('overflow-hidden');
     }
     
-    if (mobileMenuButton) {
-        mobileMenuButton.addEventListener('click', function() {
+    // Toggle sidebar when mobile menu button is clicked
+    if (mobileMenuButton && sidebar) {
+        mobileMenuButton.addEventListener('click', function(e) {
+            e.stopPropagation();
             if (sidebar.classList.contains('-translate-x-full')) {
                 openSidebar();
             } else {
@@ -31,32 +45,74 @@ document.addEventListener('DOMContentLoaded', function () {
     // Close sidebar with X button
     const closeSidebarBtn = document.getElementById('close-sidebar');
     if (closeSidebarBtn) {
-        closeSidebarBtn.addEventListener('click', closeSidebar);
+        closeSidebarBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeSidebar();
+        });
     }
     
     // Close sidebar when overlay is clicked
     if (sidebarOverlay) {
-        sidebarOverlay.addEventListener('click', closeSidebar);
+        sidebarOverlay.addEventListener('click', function(e) {
+            e.stopPropagation();
+            closeSidebar();
+        });
     }
     
     // Close sidebar when escape key is pressed
     document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && !sidebar.classList.contains('-translate-x-full')) {
+        if (e.key === 'Escape' && sidebar && !sidebar.classList.contains('-translate-x-full')) {
             closeSidebar();
         }
     });
     
-    // Close sidebar when window is resized to desktop size
+    // Handle window resize
+    let resizeTimer;
     window.addEventListener('resize', function() {
-        if (window.innerWidth >= 1024) { // lg breakpoint
-            document.body.classList.remove('overflow-hidden');
-            // Ensure sidebar is visible on desktop
-            sidebar.classList.remove('-translate-x-full');
-            sidebarOverlay.classList.add('hidden');
-        } else if (!sidebar.classList.contains('-translate-x-full')) {
-            // Keep body overflow hidden on mobile when sidebar is open
-            document.body.classList.add('overflow-hidden');
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+            if (window.innerWidth >= 1024) { // lg breakpoint
+                // Reset styles on desktop
+                if (sidebar) {
+                    sidebar.classList.remove('-translate-x-full');
+                }
+                if (sidebarOverlay) {
+                    sidebarOverlay.classList.add('hidden');
+                }
+                html.classList.remove('overflow-hidden');
+                document.body.classList.remove('overflow-hidden');
+            } else if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+                // Ensure overflow is hidden when sidebar is open on mobile
+                html.classList.add('overflow-hidden');
+                document.body.classList.add('overflow-hidden');
+            }
+        }, 100);
+    });
+
+    // Handle sidebar item clicks
+    function handleSidebarItemClick(e) {
+        const targetId = this.getAttribute('href');
+        if (!targetId || !targetId.startsWith('#')) return;
+        
+        e.preventDefault();
+        const targetSection = document.querySelector(targetId);
+        if (targetSection) {
+            // Close sidebar on mobile after clicking an item
+            if (window.innerWidth < 1024) {
+                closeSidebar();
+            }
+            
+            // Smooth scroll to the section
+            window.scrollTo({
+                top: targetSection.offsetTop - 90, // Adjust for header
+                behavior: 'smooth'
+            });
         }
+    }
+    
+    // Add click event listeners to all sidebar items
+    document.querySelectorAll('.status-nav-item').forEach(item => {
+        item.addEventListener('click', handleSidebarItemClick);
     });
 
     // Handle active state of sidebar menu items based on scroll position

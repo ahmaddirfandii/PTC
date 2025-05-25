@@ -8,7 +8,7 @@
 <div id="sidebar-overlay" class="fixed inset-0 bg-gray-800 bg-opacity-50 z-30 lg:hidden hidden transition-opacity duration-300 ease-in-out"></div>
 
 <!-- Sidebar - adjusted for mobile view -->
-<aside id="sidebar" class="fixed lg:sticky top-0 left-0 w-4/5 sm:w-3/5 md:w-2/5 lg:w-72 bg-white shadow-lg h-screen z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto pt-16 lg:pt-0">
+<aside id="sidebar" class="fixed lg:sticky top-0 left-0 w-4/5 sm:w-3/5 md:w-2/5 lg:w-72 bg-white shadow-lg h-screen z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out overflow-y-auto pt-16 lg:pt-0" style="-webkit-overflow-scrolling: touch;">
     <div class="p-4 sm:p-6 text-sm sm:text-base h-full flex flex-col">
         <div class="flex-shrink-0">
             <div class="flex items-center justify-between">

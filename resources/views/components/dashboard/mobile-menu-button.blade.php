@@ -7,3 +7,21 @@
         </svg>
     </button>
 </div>
+
+<!-- Add overlay styles -->
+<style>
+    #sidebar-overlay {
+        z-index: 30;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+    
+    #sidebar {
+        z-index: 40;
+        background-color: white;
+    }
+    
+    .overflow-hidden {
+        overflow: hidden;
+        height: 100%;
+    }
+</style>

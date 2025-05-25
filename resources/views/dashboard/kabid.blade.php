@@ -17,6 +17,36 @@
         width: 100%;
         max-width: 500px;
     }
+    
+    /* Custom styles for kabid dashboard */
+    .status-nav-item {
+        transition: all 0.2s ease-in-out;
+    }
+    
+    .status-nav-item:hover {
+        background-color: #ffedd5; /* orange-50 */
+        color: #ea580c; /* orange-600 */
+    }
+    
+    .status-nav-item:hover .nav-indicator {
+        background-color: #ea580c; /* orange-600 */
+    }
+    
+    .status-nav-item:hover svg {
+        color: #ea580c; /* orange-500 */
+    }
+    
+    .bg-orange-50 {
+        background-color: #fffbeb; /* orange-50 */
+    }
+    
+    .text-orange-600 {
+        color: #ea580c; /* orange-600 */
+    }
+    
+    .border-orange-200 {
+        border-color: #fed7aa; /* orange-200 */
+    }
 </style>
 @endpush
 
@@ -40,6 +70,9 @@
 <!-- Custom Dashboard Charts -->
 <script src="{{ asset('js/kabid-charts.js') }}"></script>
 
+<!-- Dashboard.js untuk responsivitas sidebar -->
+<script src="{{ asset('js/dashboard.js') }}"></script>
+
 <!-- Script untuk visualisasi sudah dipindahkan ke file terpisah kabid-charts.js -->
 @endpush
 
@@ -49,20 +82,31 @@
     
     <!-- Main Content with Sidebar -->
     <div class="flex flex-1">
-    
-    <div class="flex flex-1 w-full">
         <x-dashboard.sidebar title="Kabid Dashboard" subtitle="Kepala Bidang" themeColor="orange">
             <x-slot name="navItems">
                 <x-dashboard.sidebar-item target="ringkasan" text="Ringkasan" themeColor="orange" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' />" />
                 <x-dashboard.sidebar-item target="statistik-pengguna" text="Statistik Pengguna" themeColor="orange" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' />" />
                 <x-dashboard.sidebar-item target="statistik-ketenagakerjaan" text="Statistik Ketenagakerjaan" themeColor="orange" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' />" />
                 <x-dashboard.sidebar-item target="kinerja-sistem" text="Kinerja Sistem" themeColor="orange" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' />" />
+                
+                <!-- Logout Button -->
+                <div class="mt-6 pt-4 border-t border-orange-200">
+                    <form method="POST" action="{{ route('logout') }}" class="w-full">
+                        @csrf
+                        <button type="submit" class="w-full flex items-center px-3 py-2.5 sm:px-4 sm:py-3 text-gray-700 hover:bg-orange-50 rounded-xl hover:text-orange-600 transition-all duration-200 ease-in-out group">
+                            <svg class="w-5 h-5 mr-3 text-gray-400 group-hover:text-orange-500 transition-colors duration-200 ease-in-out flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                            </svg>
+                            <span class="font-medium">Keluar</span>
+                        </button>
+                    </form>
+                </div>
             </x-slot>
         </x-dashboard.sidebar>
 
         <!-- Main Content -->
-        <main class="flex-1 w-0 min-w-0 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-            <div class="max-w-7xl mx-auto">
+        <main class="flex-1 p-6 lg:p-10">
+
                 <x-dashboard.header :userName="auth()->user()->name" />
 
                 <!-- Ringkasan Card -->
@@ -215,8 +259,7 @@
             </div>
         </main>
     </div>
-    </div>
-</div>
+</div> <!-- End of flex-col min-h-screen -->
 
 @push('scripts')
 <!-- Additional scripts for kabid dashboard -->
