@@ -34,15 +34,5 @@
         <nav class="mt-4 sm:mt-6 space-y-1 flex-1 overflow-y-auto">
             {{ $navItems }}
         </nav>
-        
-        <div class="mt-4 sm:mt-6 p-3 sm:p-4 bg-{{ $themeColor }}-50 rounded-xl transform transition-transform duration-200 hover:scale-102 hover:shadow-sm flex-shrink-0">
-            <div>
-                <h3 class="font-medium text-{{ $themeColor }}-800 text-sm sm:text-base">Butuh Bantuan?</h3>
-                <p class="text-xs sm:text-sm text-{{ $themeColor }}-600 mt-1">Hubungi kami untuk informasi lebih lanjut</p>
-            </div>
-            <button class="mt-2 sm:mt-3 w-full bg-white text-{{ $themeColor }}-600 py-2 px-4 rounded-lg text-xs sm:text-sm font-medium hover:bg-{{ $themeColor }}-100 transition-colors duration-200 hover:shadow-sm">
-                Hubungi Dukungan
-            </button>
-        </div>
     </div>
 </aside>
