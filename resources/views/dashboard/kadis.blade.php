@@ -178,7 +178,7 @@
                     
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                         <x-dashboard.info-card title="Pendaftaran Baru" iconColor="green" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z' />">
-                            <p class="text-3xl font-bold text-gray-800">{{ \App\Models\User::where('created_at', '>=', now()->subDays(30))->whereNotIn('role', ['admin', 'superadmin'])->count() }}</p>
+                            <p class="text-3xl font-bold text-gray-800">{{ \App\Models\User::where('created_at', '>=', now()->subDays(30))->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count() }}</p>
                             <p class="text-sm text-gray-500 mt-2">Pengguna baru dalam 30 hari terakhir</p>
                         </x-dashboard.info-card>
                         
@@ -188,7 +188,7 @@
                         </x-dashboard.info-card>
                         
                         <x-dashboard.info-card title="Aktivitas Harian" iconColor="purple" icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' />">
-                            <p class="text-3xl font-bold text-gray-800">{{ \App\Models\ActivityLog::where('event', 'login')->where('created_at', '>=', now()->subHours(24))->whereHas('causer', function($query) { $query->whereNotIn('role', ['admin', 'superadmin', 'kadis', 'kabid']); })->distinct('causer_id')->count('causer_id') }}</p>
+                            <p class="text-3xl font-bold text-gray-800">{{ \App\Models\ActivityLog::where('event', 'login')->where('created_at', '>=', now()->subHours(24))->whereHas('causer', function($query) { $query->whereNotIn('role', ['admin', 'super_admin', 'kadis', 'kabid']); })->distinct('causer_id')->count('causer_id') }}</p>
                             <p class="text-sm text-gray-500 mt-2">Pengguna login dalam 24 jam terakhir</p>
                         </x-dashboard.info-card>
                     </div>
