@@ -44,13 +44,13 @@
                         @click="open = !open"
                         class="w-full flex justify-between items-center text-left font-medium text-gray-800 hover:text-blue-600 focus:outline-none"
                     >
-                        <span>Apa itu SIMNAKERPARE?</span>
+                        <span>Apa itu TSMnakerpare?</span>
                         <svg :class="{'transform rotate-180': open}" class="h-5 w-5 text-gray-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
                     <div x-show="open" x-collapse class="mt-2 text-gray-600 text-sm">
-                        SIMNAKERPARE adalah Sistem Informasi Ketenagakerjaan Kota Parepare yang menyediakan berbagai layanan terkait ketenagakerjaan, informasi lowongan kerja, dan pelatihan kerja.
+                        TSMnakerpare adalah Sistem Informasi Ketenagakerjaan Kota Parepare yang menyediakan berbagai layanan terkait ketenagakerjaan, informasi lowongan kerja, dan pelatihan kerja.
                     </div>
                 </div>
 
@@ -60,13 +60,13 @@
                         @click="open = !open"
                         class="w-full flex justify-between items-center text-left font-medium text-gray-800 hover:text-blue-600 focus:outline-none"
                     >
-                        <span>Bagaimana cara mendaftar lowongan kerja?</span>
+                        <span>Bagaimana cara membuat lowongan kerja?</span>
                         <svg :class="{'transform rotate-180': open}" class="h-5 w-5 text-gray-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
                     <div x-show="open" x-collapse class="mt-2 text-gray-600 text-sm">
-                        Untuk mendaftar lowongan kerja, Anda perlu membuat akun terlebih dahulu, lalu login ke sistem. Setelah itu, pilih lowongan yang tersedia dan klik tombol "Lamar".
+                        Untuk membuat lowongan kerja, Anda perlu membuat akun terlebih dahulu, lalu login ke sistem. Setelah itu, pilih Buat Lowongan Baru yang terdapat di menu Lowongan Kerja. Namun fitur Buat Lowongan ini hanya eksklusif untuk Angkatan Kerja Bekerja!
                     </div>
                 </div>
 
@@ -76,33 +76,17 @@
                         @click="open = !open"
                         class="w-full flex justify-between items-center text-left font-medium text-gray-800 hover:text-blue-600 focus:outline-none"
                     >
-                        <span>Apa saja persyaratan mengikuti pelatihan kerja?</span>
+                        <span>Bagaimana cara mengajukan Pengaduan yang berkaitan dengan Ketenagakerjan?</span>
                         <svg :class="{'transform rotate-180': open}" class="h-5 w-5 text-gray-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                         </svg>
                     </button>
                     <div x-show="open" x-collapse class="mt-2 text-gray-600 text-sm">
-                        Persyaratan umum mengikuti pelatihan kerja meliputi: fotokopi KTP, pas foto 3x4, fotokopi ijazah terakhir, dan mengisi formulir pendaftaran. Persyaratan tambahan dapat berbeda untuk setiap jenis pelatihan.
+                        Anda dapat melaporkan permasalahan ketenagakerjaan dengan mengunjungi kantor Dinas Tenaga Kerja Kota Parepare atau melalui fitur pengajuan aduan yang tersedia di website ini. Namun fitur ini juga hanya eksklusif untuk Angkatan Kerja Bekerja
                     </div>
                 </div>
 
                 <!-- FAQ Item 4 -->
-                <div x-data="{ open: false }" class="mb-4 border-b border-gray-200 pb-3">
-                    <button 
-                        @click="open = !open"
-                        class="w-full flex justify-between items-center text-left font-medium text-gray-800 hover:text-blue-600 focus:outline-none"
-                    >
-                        <span>Bagaimana cara melaporkan permasalahan ketenagakerjaan?</span>
-                        <svg :class="{'transform rotate-180': open}" class="h-5 w-5 text-gray-500 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div x-show="open" x-collapse class="mt-2 text-gray-600 text-sm">
-                        Anda dapat melaporkan permasalahan ketenagakerjaan dengan mengunjungi kantor Dinas Tenaga Kerja Kota Parepare atau melalui layanan pengaduan online yang tersedia di website ini.
-                    </div>
-                </div>
-
-                <!-- FAQ Item 5 -->
                 <div x-data="{ open: false }" class="mb-4 border-b border-gray-200 pb-3">
                     <button 
                         @click="open = !open"
@@ -132,7 +116,7 @@
                     </div>
                 </div>
 
-                <!-- FAQ Item 6 -->
+                <!-- FAQ Item 5 -->
                 <div x-data="{ open: false }" class="mb-4">
                     <button 
                         @click="open = !open"

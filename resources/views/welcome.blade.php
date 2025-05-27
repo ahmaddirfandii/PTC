@@ -119,7 +119,7 @@
                 
                 <!-- Main Heading -->
                 <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight mb-6">
-                    <span class="block mb-2">Sistem Informasi</span>
+                    <span class="block mb-2">Teknologi Sistem Manajemen</span>
                     <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-300 to-blue-100">
                         Ketenagakerjaan
                     </span>

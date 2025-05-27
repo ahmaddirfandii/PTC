@@ -328,7 +328,7 @@
                     <div class="flex items-center">
                         <a href="/" class="flex-shrink-0 flex items-center">
                             <img src="/images/logo.png" alt="Logo" class="h-8 w-auto mr-2">
-                            <span class="text-xl font-bold text-blue-600">SIMNAKERPARE</span>
+                            <span class="text-xl font-bold text-blue-600">TSMnakerpare</span>
                         </a>
                     </div>
 
