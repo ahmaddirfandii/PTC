@@ -16,6 +16,7 @@
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="{{ asset('js/navbar.js') }}"></script>
+    <script src="{{ asset('js/job-application.js') }}" defer></script>
     
     <!-- Alpine.js -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js" integrity="sha384-4t4y0bVg8oX5Bz3S+qjZ+l5JlJj5P0JZ5S5Z5KJL6FZ5K6N4M3MN3al9mYlwj8" crossorigin="anonymous"></script>

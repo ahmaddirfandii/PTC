@@ -501,38 +501,6 @@
                 @endif
             </x-dashboard.section>
 
-            <!-- Kelola Lowongan - Card 2 -->
-            <x-dashboard.section id="kelola-lowongan" class="mt-8">
-                <x-dashboard.section-header title="Kelola Lowongan Pekerjaan" accentColor="blue">
-                </x-dashboard.section-header>
-                
-                <div class="bg-white rounded-lg shadow overflow-hidden">
-                    <div class="flex items-center justify-between p-5 border-b border-gray-100">
-                        <div>
-                            <h3 class="text-lg font-medium text-gray-900">Lowongan Saya</h3>
-                            <p class="text-sm text-gray-500 mt-1">Kelola lowongan pekerjaan yang telah Anda buat</p>
-                        </div>
-                        <span class="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded-full">{{ auth()->user()->informasiLowongans()->count() }} Lowongan</span>
-                    </div>
-                    
-                    <div class="p-5 flex flex-col md:flex-row items-center justify-between gap-4">
-                        <a href="{{ route('lowongan.index') }}" class="w-full md:w-auto flex items-center justify-center px-6 py-2.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
-                            <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
-                            </svg>
-                            Kelola Lowongan Saya
-                        </a>
-                        
-                        <a href="{{ route('lowongan.create') }}" class="w-full md:w-auto flex items-center justify-center px-6 py-2.5 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors">
-                            <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
-                            </svg>
-                            Buat Lowongan
-                        </a>
-                    </div>
-                </div>
-            </x-dashboard.section>
         </main>
     </div>
     </div> <!-- End of flex-1 -->

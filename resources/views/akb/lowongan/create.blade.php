@@ -55,15 +55,31 @@
                         <!-- Nama Perusahaan -->
                         <div>
                             <label for="perusahaan" class="block text-base font-medium text-gray-700 mb-1">Nama Perusahaan <span class="text-red-500">*</span></label>
-                            <input type="text" name="perusahaan" id="perusahaan" value="{{ old('perusahaan') }}" required
-                                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-base py-3 px-4 transition duration-150 ease-in-out"
-                                placeholder="Nama perusahaan atau instansi">
-                            <p class="mt-2 text-sm text-gray-500 flex items-center">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                Nama perusahaan atau instansi yang membuka lowongan
-                            </p>
+                            @if(auth()->user()->role === 'hrd' && auth()->user()->hrdData)
+                                <input type="text" name="perusahaan" id="perusahaan" 
+                                    value="{{ old('perusahaan', auth()->user()->hrdData->nama_perusahaan) }}" 
+                                    required readonly
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm bg-gray-100 text-base py-3 px-4"
+                                    placeholder="Nama perusahaan atau instansi">
+                                <p class="mt-2 text-sm text-gray-500 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Nama perusahaan diambil dari profil HRD
+                                </p>
+                            @else
+                                <input type="text" name="perusahaan" id="perusahaan" 
+                                    value="{{ old('perusahaan') }}" 
+                                    required
+                                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-base py-3 px-4 transition duration-150 ease-in-out"
+                                    placeholder="Nama perusahaan atau instansi">
+                                <p class="mt-2 text-sm text-gray-500 flex items-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Nama perusahaan atau instansi yang membuka lowongan
+                                </p>
+                            @endif
                             @error('perusahaan')
                                 <p class="mt-1 text-sm text-red-600 flex items-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -5,8 +5,25 @@
         open: false,
         lowonganId: null,
         lowongan: null,
+        showConfirmation: false,
+        applyUrl: '',
         isLoading: false,
         relatedJobs: [],
+        
+        // Show confirmation dialog
+        confirmApply(url) {
+            this.applyUrl = url;
+            this.showConfirmation = true;
+        },
+        
+        // Handle confirmed application
+        handleConfirmedApply() {
+            if (this.applyUrl) {
+                window.open(this.applyUrl, '_blank');
+            }
+            this.showConfirmation = false;
+            this.open = false;
+        },
         
         init() {
             document.addEventListener('show-lowongan-detail', event => {
@@ -51,6 +68,85 @@
                 return dateString;
             }
         }
+}" 
+    x-show="open" 
+    x-cloak 
+    @keydown.escape.window="open = false" 
+    style="display: none;"
+    class="fixed inset-0 z-50 overflow-y-auto" 
+    aria-modal="true" 
+    role="dialog">
+    
+    <!-- Confirmation Dialog -->
+    <div x-show="showConfirmation" 
+         x-transition:enter="ease-out duration-300" 
+         x-transition:enter-start="opacity-0" 
+         x-transition:enter-end="opacity-100" 
+         x-transition:leave="ease-in duration-200" 
+         x-transition:leave-start="opacity-100" 
+         x-transition:leave-end="opacity-0" 
+         class="fixed inset-0 z-60 overflow-y-auto" 
+         style="display: none;"
+         @click.self="showConfirmation = false">
+        
+        <!-- Backdrop with dynamic color based on dashboard -->
+        <div class="fixed inset-0"
+             :class="{
+                'bg-blue-100 bg-opacity-80 backdrop-filter backdrop-blur-sm': window.location.pathname.includes('/dashboard/uk'),
+                'bg-green-100 bg-opacity-80 backdrop-filter backdrop-blur-sm': window.location.pathname.includes('/dashboard/akb'),
+                'bg-purple-100 bg-opacity-80 backdrop-filter backdrop-blur-sm': window.location.pathname.includes('/dashboard/aktb'),
+                'bg-transparent': window.location.pathname.includes('/lowongan'),
+                'bg-gray-100 bg-opacity-80 backdrop-filter backdrop-blur-sm': !window.location.pathname.includes('/dashboard') && !window.location.pathname.includes('/lowongan')
+             }">
+        </div>
+        
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div x-show="showConfirmation"
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:leave="ease-in duration-200"
+                 x-transition:leave-start="opacity-100 scale-100"
+                 x-transition:leave-end="opacity-0 scale-95"
+                 class="relative bg-white rounded-2xl shadow-xl max-w-md w-full p-6 mx-4 transform transition-all">
+                
+                <!-- Close Button -->
+                <button @click="showConfirmation = false" 
+                        class="absolute top-4 right-4 text-gray-400 hover:text-gray-500 transition-colors">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+                
+                <!-- Dialog Content -->
+                <div class="flex flex-col items-center">
+                    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 mb-4">
+                        <svg class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2 text-center">Konfirmasi Lamaran</h3>
+                    <p class="text-gray-600 text-center mb-6 px-2">
+                        Apakah Anda yakin ingin melamar pekerjaan ini? Anda akan diarahkan ke halaman eksternal untuk melanjutkan proses lamaran.
+                    </p>
+                    
+                    <div class="w-full flex flex-col sm:flex-row gap-3 mt-4">
+                        <button type="button" 
+                                @click="showConfirmation = false" 
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                            Batal
+                        </button>
+                        <button type="button" 
+                                @click="handleConfirmedApply()" 
+                                class="w-full px-4 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                            Ya, Lanjutkan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     }"
     x-show="open" 
     x-cloak 
@@ -231,23 +327,48 @@
                                 
                                 <!-- Apply Button -->
                                 <div class="pt-4">
-                                    <template x-if="lowongan.link_pendaftaran">
-                                        <a :href="lowongan.link_pendaftaran" target="_blank" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
-                                            <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                                            </svg>
-                                            Apply Now
-                                        </a>
-                                    </template>
-                                    
-                                    <template x-if="!lowongan.link_pendaftaran">
-                                        <a :href="lowongan.link_pendaftaran" target="_blank" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200">
-                                            <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                            </svg>
-                                            Apply Now
-                                        </a>
-                                    </template>
+                                    @if(auth()->check() && auth()->user()->role === 'hrd')
+                                        <div class="relative group">
+                                            <button 
+                                                disabled
+                                                class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-100 text-indigo-700 cursor-not-allowed relative"
+                                                aria-describedby="hrd-tooltip"
+                                            >
+                                                <svg class="-ml-1 mr-2 h-5 w-5 text-indigo-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                                                </svg>
+                                                Tidak Tersedia
+                                            </button>
+                                            <div id="hrd-tooltip" role="tooltip" class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[9999] hidden group-hover:block w-64 px-4 py-3 text-sm text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg shadow-xl transition-opacity duration-300 transform">
+                                                <div class="flex items-center">
+                                                    <svg class="w-4 h-4 mr-2 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h2a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                                    </svg>
+                                                    <span class="font-medium">Informasi</span>
+                                                </div>
+                                                <p class="mt-1 text-indigo-700">Akun HRD tidak dapat melamar lowongan. Silakan gunakan akun pencari kerja untuk melamar.</p>
+                                                <div class="absolute w-3 h-3 -bottom-1.5 left-1/2 -translate-x-1/2 bg-indigo-50 border-r border-b border-indigo-200 transform rotate-45"></div>
+                                            </div>
+                                        </div>
+                                    @elseif(!auth()->check() || auth()->user()->role !== 'hrd')
+                                        <template x-if="lowongan.link_pendaftaran">
+                                            <button @click="confirmApply(lowongan.link_pendaftaran)" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200">
+                                                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd" d="M10.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L12.586 11H5a1 1 0 110-2h7.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Lamar Sekarang
+                                            </button>
+                                        </template>
+
+                                        <template x-if="!lowongan.link_pendaftaran">
+                                            <button @click="confirmApply(lowongan.link_pendaftaran)" class="inline-flex items-center px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200">
+                                                <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                                </svg>
+                                                Lamar Sekarang
+                                            </button>
+                                        </template>
+                                    @endif
                                 </div>
                             </div>
                         </div>

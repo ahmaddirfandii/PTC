@@ -538,17 +538,17 @@ class DashboardController extends Controller
         
         // Exclude admin/superadmin users from all visualizations
         $nonAdminQuery = function($query) {
-            return $query->whereNotIn('role', ['admin', 'super_admin', 'kadis', 'kabid']);
+            return $query->whereNotIn('role', ['admin', 'super_admin', 'kadis', 'kabid', 'hrd']);
         };
         
         // Data dasar untuk dashboard
         $totalUsers = User::where($nonAdminQuery)->count();
-        $totalAKB = User::where('kategori_kerja', 'AKB')->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count();
-        $totalAKTB = User::where('kategori_kerja', 'AKTB')->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count();
-        $totalBAK = User::where('kategori_kerja', 'BAK')->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count();
+        $totalAKB = User::where('kategori_kerja', 'AKB')->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])->count();
+        $totalAKTB = User::where('kategori_kerja', 'AKTB')->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])->count();
+        $totalBAK = User::where('kategori_kerja', 'BAK')->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])->count();
         $totalKuesioner = Kuesioner::count();
-        $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count();
-        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count();
+        $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])->count();
+        $activeUsers = User::where('updated_at', '>=', now()->subDays(1))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])->count();
         
         // Data untuk monthly stats chart
         $monthlyStats = [];
@@ -561,7 +561,7 @@ class DashboardController extends Controller
                 'month' => $month->format('M'),
                 'new_users' => User::whereBetween('created_at', [$startOfMonth, $endOfMonth])
                     ->where($nonAdminQuery)
-                    ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])
+                    ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])
                     ->count(),
                 'new_kuesioner' => Kuesioner::whereBetween('created_at', [$startOfMonth, $endOfMonth])->count(),
             ];
@@ -591,7 +591,7 @@ class DashboardController extends Controller
         $users = User::select(['domisili_kecamatan', 'domisili_kelurahan', 'kategori_kerja'])
             ->whereNotNull('domisili_kecamatan')
             ->whereNotNull('domisili_kelurahan')
-            ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])
+            ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])
             ->get();
             
         // Buat struktur penampung dengan default 0 untuk setiap kelurahan
@@ -703,7 +703,7 @@ class DashboardController extends Controller
         foreach ($ageGroups as $label => $range) {
             $ageData[$label] = User::whereBetween('tanggal_lahir', $range)
                 ->where($nonAdminQuery)
-                ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])
+                ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])
                 ->count();
         }
         
@@ -833,7 +833,7 @@ class DashboardController extends Controller
             $loginCounts[] = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis']);
+                    $query->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd']);
                 })
                 ->count();
             
@@ -854,7 +854,7 @@ class DashboardController extends Controller
             $userRegistrationData[$month->format('M')] = User::whereYear('created_at', $month->year)
                 ->whereMonth('created_at', $month->month)
                 ->where($nonAdminQuery)
-                ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])
+                ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])
                 ->count();
         }
         
@@ -875,7 +875,7 @@ class DashboardController extends Controller
             $monthlyRegistrations[] = User::whereYear('created_at', $month->year)
                 ->whereMonth('created_at', $month->month)
                 ->where($nonAdminQuery)
-                ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])
+                ->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])
                 ->count();
             
             // Aktivitas (Kombinasi Login + Pengaduan + Kuesioner)
@@ -883,7 +883,7 @@ class DashboardController extends Controller
             $logins = ActivityLog::where('event', 'login')
                 ->whereBetween('created_at', [$startOfMonth, $endOfMonth])
                 ->whereHas('causer', function($query) {
-                    $query->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis']);
+                    $query->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd']);
                 })
                 ->count();
                 
@@ -896,7 +896,7 @@ class DashboardController extends Controller
         }
         
         // Just match the basic user counts directly from database
-        $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis'])->count();
+        $newUsers = User::where('created_at', '>=', now()->subDays(30))->where($nonAdminQuery)->whereNotIn('role', ['admin', 'super_admin', 'kabid', 'kadis', 'hrd'])->count();
         
         // Data preparation for chart visualizations
         $educationLabels = [];

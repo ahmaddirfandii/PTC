@@ -37,6 +37,13 @@ Route::post('/hrd/register', [HrdController::class, 'register'])->name('hrd.regi
 // API untuk modal lowongan (public)
 Route::get('/api/lowongan/{id}', [LowonganController::class, 'show']);
 
+// Job Application Routes
+Route::middleware(['auth'])->group(function () {
+    Route::post('/job/apply/{lowonganId}', [App\Http\Controllers\JobApplicationController::class, 'apply'])->name('job.apply');
+    Route::get('/job/track-click/{applicationId}', [App\Http\Controllers\JobApplicationController::class, 'trackClick'])->name('job.track-click');
+    Route::get('/job/status/{lowonganId}', [App\Http\Controllers\JobApplicationController::class, 'status'])->name('job.status');
+});
+
 // Authenticated routes
 
 // Route dashboard yang akan mengarahkan berdasarkan role
@@ -79,6 +86,12 @@ Route::middleware(['auth', 'role:hrd'])->group(function () {
     Route::get('/hrd/lowongan/{id}/edit', [\App\Http\Controllers\AKB\LowonganController::class, 'edit'])->name('hrd.lowongan.edit');
     Route::put('/hrd/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'update'])->name('hrd.lowongan.update');
     Route::delete('/hrd/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'destroy'])->name('hrd.lowongan.destroy');
+    
+    // Applicants routes for HRD
+    Route::get('/hrd/applicants', [HrdController::class, 'applicants'])->name('hrd.applicants');
+    Route::get('/hrd/applicants/{id}', [HrdController::class, 'viewApplicant'])->name('hrd.applicants.view');
+    Route::post('/hrd/applicants/{id}/approve', [HrdController::class, 'approveApplicant'])->name('hrd.applicants.approve');
+    Route::post('/hrd/applicants/{id}/reject', [HrdController::class, 'rejectApplicant'])->name('hrd.applicants.reject');
 });
 
 // User routes (AKB, AKTB, BAK)

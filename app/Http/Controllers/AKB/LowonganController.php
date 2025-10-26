@@ -141,18 +141,28 @@ class LowonganController extends Controller
         // Preserve the hrd_id when updating
         $validated['hrd_id'] = $lowongan->hrd_id;
         
-        // If keterangan is not set or if the status has changed, set keterangan to 'Diproses'
-        if (!isset($lowongan->keterangan) || $lowongan->status !== $validated['status']) {
-            $validated['keterangan'] = 'Diproses'; // Reset to 'Diproses' when status changes
+        // For HRD users, set needs_verification to true and reset keterangan
+        if ($user->role === 'hrd') {
+            $validated['needs_verification'] = true;
+            $validated['keterangan'] = 'Diproses';
+            $validated['rejection_reason'] = null; // Clear any previous rejection reason
         } else {
-            // Keep the existing keterangan
-            $validated['keterangan'] = $lowongan->keterangan;
+            // For admin users, keep the existing keterangan if not changed
+            if (!isset($validated['keterangan']) || $lowongan->status !== $validated['status']) {
+                $validated['keterangan'] = 'Diproses';
+            } else {
+                $validated['keterangan'] = $lowongan->keterangan;
+            }
         }
 
         $lowongan->update($validated);
 
+        $message = $user->role === 'hrd' 
+            ? 'Perubahan lowongan berhasil disimpan dan menunggu verifikasi admin.'
+            : 'Lowongan berhasil diperbarui';
+
         return redirect()->route('hrd.lowongan.index')
-            ->with('success', 'Lowongan berhasil diperbarui');
+            ->with('success', $message);
     }
 
     public function destroy(InformasiLowongan $lowongan)

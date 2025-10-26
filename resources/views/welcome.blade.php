@@ -143,7 +143,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
                         </svg>
-                        Masuk
+                        Login
                     </a>
                 </div>
                 
@@ -583,53 +583,111 @@
                 </div>
 
                 <!-- Struktur Organisasi -->
-                <div class="relative group h-full flex flex-col">
-                    <div class="relative bg-white p-6 rounded-lg shadow-lg h-full flex flex-col justify-center" x-data="{ open: false }">
+                <div class="relative group h-full flex flex-col" x-data="{
+                    open: false,
+                    scale: 1,
+                    translateX: 0,
+                    translateY: 0,
+                    dragging: false,
+                    startX: 0,
+                    startY: 0,
+                    init() {
+                        // Add keyboard event listener for ESC key
+                        window.addEventListener('keydown', (e) => {
+                            if (e.key === 'Escape') {
+                                this.open = false;
+                            }
+                        });
+                    },
+                    resetZoom() {
+                        this.scale = 1;
+                        this.translateX = 0;
+                        this.translateY = 0;
+                    },
+                    handleWheel(e) {
+                        e.preventDefault();
+                        const delta = e.deltaY < 0 ? 0.1 : -0.1;
+                        this.scale = Math.max(1, Math.min(3, this.scale + delta));
+                    },
+                    startDrag(e) {
+                        if (this.scale <= 1) return;
+                        this.dragging = true;
+                        this.startX = e.clientX - this.translateX;
+                        this.startY = e.clientY - this.translateY;
+                    },
+                    onDrag(e) {
+                        if (!this.dragging || this.scale <= 1) return;
+                        this.translateX = e.clientX - this.startX;
+                        this.translateY = e.clientY - this.startY;
+                    },
+                    stopDrag() {
+                        this.dragging = false;
+                    }
+                }">
+                    <div class="relative bg-white p-6 rounded-lg shadow-lg h-full flex flex-col justify-center">
                         <h3 class="text-2xl font-bold text-gray-900 mb-4">Struktur Organisasi</h3>
                         <div class="flex justify-center items-center flex-1">
-    <img 
-        src="{{ asset('images/Struktur Organisasi DISNAKER.jpg') }}" 
-        alt="Struktur Organisasi Dinas Tenaga Kerja Kota Parepare Tahun 2025"
-        class="w-full h-auto rounded-lg border-2 border-gray-200 shadow-lg object-contain max-h-[500px] cursor-zoom-in"
-        @click="open = true"
-    >
-</div>
-<!-- Modal Pop Up -->
-<div 
-    x-show="open"
-    x-transition
-    class="fixed inset-0 z-50 flex items-center justify-center bg-transparent backdrop-blur-sm"
-    @click.self="open = false"
-    style="display: none;"
-    x-data="{ scale: 1, translateX: 0, translateY: 0, dragging: false, startX: 0, startY: 0 }"
-    @wheel.prevent="scale = Math.max(1, Math.min(3, scale + ($event.deltaY < 0 ? 0.1 : -0.1)))"
->
-    <div class="absolute top-6 left-1/2 -translate-x-1/2 flex gap-2 z-60">
-        <button @click.stop="scale = Math.max(1, scale - 0.2)" class="bg-white bg-opacity-80 rounded-full px-3 py-1 text-lg font-bold shadow hover:bg-opacity-100">-</button>
-        <button @click.stop="scale = Math.min(3, scale + 0.2)" class="bg-white bg-opacity-80 rounded-full px-3 py-1 text-lg font-bold shadow hover:bg-opacity-100">+</button>
-        <button @click.stop="scale = 1; translateX = 0; translateY = 0;" class="bg-white bg-opacity-80 rounded-full px-3 py-1 text-lg font-bold shadow hover:bg-opacity-100">Reset</button>
-    </div>
-    <div class="relative">
-        <button 
-            class="absolute top-2 right-2 text-white bg-black bg-opacity-50 rounded-full p-1 hover:bg-opacity-80"
-            @click="open = false"
-            aria-label="Tutup"
-        >
-            &times;
-        </button>
-        <img 
-            src="{{ asset('images/Struktur Organisasi DISNAKER.jpg') }}"
-            alt="Struktur Organisasi Dinas Tenaga Kerja Kota Parepare Tahun 2025"
-            class="max-w-full max-h-[80vh] rounded-lg shadow-2xl border-4 border-white object-contain cursor-grab select-none"
-            :style="transform: scale(${scale}) translate(${translateX}px, ${translateY}px); transition: ${dragging ? 'none' : 'transform 0.2s'};"
-            @mousedown.prevent="dragging = true; startX = $event.clientX - translateX; startY = $event.clientY - translateY"
-            @mousemove.window="if (dragging && scale > 1) { translateX = $event.clientX - startX; translateY = $event.clientY - startY }"
-            @mouseup.window="dragging = false"
-            @mouseleave.window="dragging = false"
-            @click.stop
-        >
-    </div>
-</div>
+                            <img 
+                                src="{{ asset('images/Struktur Organisasi DISNAKER.jpeg') }}" 
+                                alt="Struktur Organisasi Dinas Tenaga Kerja Kota Parepare Tahun 2025"
+                                class="w-full h-auto rounded-lg border-2 border-gray-200 shadow-lg object-contain max-h-[500px] cursor-zoom-in"
+                                @click="open = true"
+                            >
+                        </div>
+                        
+                        <!-- Modal Pop Up -->
+                        <div 
+                            x-show="open"
+                            x-transition:enter="ease-out duration-300"
+                            x-transition:enter-start="opacity-0 backdrop-blur-0"
+                            x-transition:enter-end="opacity-100 backdrop-blur-sm"
+                            x-transition:leave="ease-in duration-200"
+                            x-transition:leave-start="opacity-100 backdrop-blur-sm"
+                            x-transition:leave-end="opacity-0 backdrop-blur-0"
+                            class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 backdrop-blur-sm"
+                            @click.self="open = false"
+                            x-cloak
+                            style="backdrop-filter: blur(4px);"
+                        >
+                            <div class="absolute top-4 left-1/2 transform -translate-x-1/2 flex gap-2 z-50">
+                                <button 
+                                    @click.stop="scale = Math.max(1, scale - 0.2)" 
+                                    class="bg-white bg-opacity-90 rounded-full w-10 h-10 flex items-center justify-center text-lg font-bold shadow hover:bg-opacity-100 transition-colors"
+                                    aria-label="Perkecil"
+                                >-</button>
+                                <button 
+                                    @click.stop="scale = Math.min(3, scale + 0.2)" 
+                                    class="bg-white bg-opacity-90 rounded-full w-10 h-10 flex items-center justify-center text-lg font-bold shadow hover:bg-opacity-100 transition-colors"
+                                    aria-label="Perbesar"
+                                >+</button>
+                                <button 
+                                    @click.stop="resetZoom()" 
+                                    class="bg-white bg-opacity-90 rounded-full px-4 h-10 flex items-center justify-center text-sm font-bold shadow hover:bg-opacity-100 transition-colors"
+                                >Reset Zoom</button>
+                            </div>
+                            
+                            <div class="relative max-w-full max-h-[90vh]">
+                                <button 
+                                    class="absolute -top-12 right-0 text-white bg-black bg-opacity-50 rounded-full w-10 h-10 flex items-center justify-center hover:bg-opacity-80 transition-colors"
+                                    @click="open = false"
+                                    aria-label="Tutup"
+                                >
+                                    &times;
+                                </button>
+                                <img 
+                                    src="{{ asset('images/Struktur Organisasi DISNAKER.jpeg') }}"
+                                    alt="Struktur Organisasi Dinas Tenaga Kerja Kota Parepare Tahun 2025 (Perbesar)"
+                                    class="max-w-full max-h-[80vh] rounded-lg shadow-2xl border-4 border-white object-contain cursor-grab select-none"
+                                    :style="`transform: scale(${scale}) translate(${translateX}px, ${translateY}px); transition: ${dragging ? 'none' : 'transform 0.2s'};`"
+                                    @mousedown.prevent="startDrag($event)"
+                                    @mousemove="onDrag($event)"
+                                    @mouseup="stopDrag()"
+                                    @mouseleave="stopDrag()"
+                                    @click.stop
+                                >
+                            </div>
+                        </div>
+                        
                         <p class="mt-2 text-sm text-gray-500 text-center">
                             Struktur Organisasi DISNAKER Kota Parepare
                         </p>

@@ -32,7 +32,7 @@ class WelcomeController extends Controller
         // Hitung jumlah penduduk usia kerja (AKB, AKTB, BAK)
         $kategoriKerja = ['AKB', 'AKTB', 'BAK'];
         $jumlahPendudukUsiaKerja = User::whereIn('kategori_kerja', $kategoriKerja)
-            ->whereNotIn('role', ['admin', 'super_admin', 'kadis', 'kabid'])
+            ->whereNotIn('role', ['admin', 'super_admin', 'kadis', 'kabid', 'hrd'])
             ->whereNotNull('kategori_kerja')
             ->count();
 

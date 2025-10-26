@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Hrd;
 use App\Models\InformasiLowongan;
+use App\Models\LamaranLowongan;
 use App\Models\ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -196,5 +197,114 @@ class HrdController extends Controller
         }
 
         return view('hrd.dashboard', compact('user', 'hrdData', 'totalLowongan', 'lowonganAktif', 'lowonganDitutup', 'lowonganMenunggu'));
+    }
+
+    public function applicants()
+    {
+        $user = Auth::user();
+        $hrdData = $user->hrdData;
+
+        if (!$hrdData) {
+            return redirect()->route('hrd.dashboard')->with('error', 'Data HRD tidak ditemukan.');
+        }
+
+        // Get all job postings created by this HRD
+        $lowonganIds = InformasiLowongan::where('hrd_id', $hrdData->id)->pluck('id');
+
+        // Get all applications for these job postings with user data
+        $applicants = LamaranLowongan::whereIn('lowongan_id', $lowonganIds)
+            ->with(['user', 'lowongan'])
+            ->orderBy('applied_at', 'desc')
+            ->paginate(20);
+
+        // Get statistics
+        $totalApplicants = LamaranLowongan::whereIn('lowongan_id', $lowonganIds)->count();
+        $newApplicants = LamaranLowongan::whereIn('lowongan_id', $lowonganIds)
+            ->where('viewed_at', null)
+            ->count();
+
+        return view('hrd.applicants', compact('applicants', 'totalApplicants', 'newApplicants', 'hrdData'));
+    }
+
+    public function viewApplicant($id)
+    {
+        $user = Auth::user();
+        $hrdData = $user->hrdData;
+
+        if (!$hrdData) {
+            return redirect()->route('hrd.dashboard')->with('error', 'Data HRD tidak ditemukan.');
+        }
+
+        // Get the application with user and lowongan data
+        $application = LamaranLowongan::with(['user', 'lowongan'])
+            ->whereHas('lowongan', function($query) use ($hrdData) {
+                $query->where('hrd_id', $hrdData->id);
+            })
+            ->findOrFail($id);
+
+        // Mark as viewed if not already
+        if (!$application->viewed_at) {
+            $application->update(['viewed_at' => now()]);
+        }
+
+        return view('hrd.applicant-detail', compact('application', 'hrdData'));
+    }
+
+    public function approveApplicant($id)
+    {
+        $user = Auth::user();
+        $hrdData = $user->hrdData;
+
+        if (!$hrdData) {
+            return redirect()->route('hrd.dashboard')->with('error', 'Data HRD tidak ditemukan.');
+        }
+
+        // Get the application and verify it belongs to this HRD's job posting
+        $application = LamaranLowongan::whereHas('lowongan', function($query) use ($hrdData) {
+            $query->where('hrd_id', $hrdData->id);
+        })->findOrFail($id);
+
+        // Update approval status
+        $application->update([
+            'approval_status' => 'accepted',
+            'approved_at' => now(),
+            'rejected_at' => null,
+            'rejection_reason' => null
+        ]);
+
+        return redirect()->back()->with('success', 'Pelamar berhasil diterima!');
+    }
+
+    public function rejectApplicant(Request $request, $id)
+    {
+        $user = Auth::user();
+        $hrdData = $user->hrdData;
+
+        if (!$hrdData) {
+            return redirect()->route('hrd.dashboard')->with('error', 'Data HRD tidak ditemukan.');
+        }
+
+        // Validate rejection reason
+        $request->validate([
+            'rejection_reason' => 'required|string|max:500'
+        ], [
+            'rejection_reason.required' => 'Alasan penolakan harus diisi!',
+            'rejection_reason.max' => 'Alasan penolakan maksimal 500 karakter!'
+        ]);
+
+        // Get the application and verify it belongs to this HRD's job posting
+        $application = LamaranLowongan::whereHas('lowongan', function($query) use ($hrdData) {
+            $query->where('hrd_id', $hrdData->id);
+        })->findOrFail($id);
+
+        // Update approval status
+        $application->update([
+            'approval_status' => 'rejected',
+            'rejection_reason' => $request->rejection_reason,
+            'rejected_at' => now(),
+            'approved_at' => null
+        ]);
+
+        return redirect()->back()->with('success', 'Pelamar berhasil ditolak!');
     }
 }

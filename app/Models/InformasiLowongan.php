@@ -44,6 +44,28 @@ class InformasiLowongan extends Model
     use HasFactory;
 
     protected $table = 'informasi_lowongan';
+    
+    /**
+     * Get the lamaran for the lowongan.
+     */
+    public function lamaran()
+    {
+        return $this->hasMany(LamaranLowongan::class, 'lowongan_id');
+    }
+    
+    /**
+     * Check if the authenticated user has applied to this job
+     */
+    public function hasUserApplied($userId = null)
+    {
+        if (!$userId && auth()->check()) {
+            $userId = auth()->id();
+        }
+        
+        if (!$userId) return false;
+        
+        return $this->lamaran()->where('user_id', $userId)->exists();
+    }
 
     protected $fillable = [
         'judul',

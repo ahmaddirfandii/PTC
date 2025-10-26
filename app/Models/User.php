@@ -58,20 +58,32 @@ class User extends Authenticatable
         return $this->hasMany(Pengaduan::class);
     }
     
+    
+    /**
+     * Get the user's profile.
+     */
+    public function profile()
+    {
+        return $this->hasOne(\App\Models\ProfilAngkatanKerja::class, 'user_id');
+    }
+    
+    /**
+     * Get the user's education history.
+     */
+    public function pendidikans()
+    {
+        return $this->hasMany(\App\Models\Pendidikan::class, 'user_id');
+    }
+    
     /**
      * Get all of the informasi lowongan for the User
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function informasiLowongans()
-    {
-        return $this->hasMany(InformasiLowongan::class);
-    }
-    
     /**
      * Get informasi lowongan for this user based on their role
      * For HRD users, returns lowongan based on hrd_id
-     * For regular users, returns lowongan based on user_id
+     * For regular users, returns an empty collection as they don't have lowongan
      *
      * @return \Illuminate\Database\Eloquent\Collection
      */
@@ -81,7 +93,8 @@ class User extends Authenticatable
             return InformasiLowongan::where('hrd_id', $this->hrdData->id)->get();
         }
         
-        return $this->informasiLowongans;
+        // Return empty collection for non-HRD users since they don't have lowongan
+        return collect(new InformasiLowongan);
     }
 
     /**
