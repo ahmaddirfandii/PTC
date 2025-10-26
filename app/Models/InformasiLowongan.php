@@ -50,7 +50,7 @@ class InformasiLowongan extends Model
         'tanggal',
         'deskripsi',
         'admin_id',
-        'user_id', // ID pengguna AKB yang membuat lowongan
+        'hrd_id', // ID HRD yang membuat lowongan
         'jenis_lowongan', // 'dalam_negeri' atau 'luar_negeri'
         'perusahaan',
         'lokasi',
@@ -77,8 +77,8 @@ class InformasiLowongan extends Model
         return $this->belongsTo(Admin::class);
     }
     
-    public function user()
+    public function hrd()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Hrd::class);
     }
 }

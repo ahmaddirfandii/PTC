@@ -280,9 +280,17 @@ class InformasiLowonganResource extends Resource
                     ->searchable()
                     ->sortable(),
                 
-                TextColumn::make('user.name')
+                TextColumn::make('creator')
                     ->label('Dibuat Oleh')
-                    ->description(fn (InformasiLowongan $record): ?string => $record->user_id ? 'User AKB' : ($record->admin_id ? 'Admin' : null))
+                    ->getStateUsing(function (InformasiLowongan $record): ?string {
+                        if ($record->hrd_id) {
+                            return $record->hrd->nama_perusahaan ?? 'HRD';
+                        } elseif ($record->admin_id) {
+                            return $record->admin->name ?? 'Admin';
+                        }
+                        return null;
+                    })
+                    ->description(fn (InformasiLowongan $record): ?string => $record->hrd_id ? 'HRD' : ($record->admin_id ? 'Admin' : null))
                     ->searchable()
                     ->sortable()
                     ->toggleable(),
@@ -475,14 +483,14 @@ class InformasiLowonganResource extends Resource
                 EditAction::make(),
                 DeleteAction::make(),
                 
-                // Quick approval action for AKB user submissions
+                // Quick approval action for HRD submissions
                 Tables\Actions\Action::make('approve')
                     ->label('Setujui')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
                     ->visible(fn (InformasiLowongan $record): bool => 
-                        // Only show for AKB user submissions that are not already approved
-                        !empty($record->user_id) && $record->keterangan !== 'Diterima')
+                        // Only show for HRD submissions that are not already approved
+                        !empty($record->hrd_id) && $record->keterangan !== 'Diterima')
                     ->modalHeading('Setujui Lowongan')
                     ->modalDescription('Lowongan akan disetujui dan akan terlihat oleh publik jika statusnya aktif.')
                     ->modalSubmitActionLabel('Setujui')
@@ -510,14 +518,14 @@ class InformasiLowonganResource extends Resource
                             ->send();
                     }),
                     
-                // Quick rejection action for AKB user submissions
+                // Quick rejection action for HRD submissions
                 Tables\Actions\Action::make('reject')
                     ->label('Tolak')
                     ->icon('heroicon-o-x-circle')
                     ->color('danger')
                     ->visible(fn (InformasiLowongan $record): bool => 
-                        // Only show for AKB user submissions that are not already rejected
-                        !empty($record->user_id) && $record->keterangan !== 'Ditolak')
+                        // Only show for HRD submissions that are not already rejected
+                        !empty($record->hrd_id) && $record->keterangan !== 'Ditolak')
                     ->modalHeading('Tolak Lowongan')
                     ->modalDescription('Lowongan akan ditolak dan tidak akan terlihat oleh publik.')
                     ->modalSubmitActionLabel('Tolak')
@@ -548,8 +556,8 @@ class InformasiLowonganResource extends Resource
                     ->icon('heroicon-o-clock')
                     ->color('warning')
                     ->visible(fn (InformasiLowongan $record): bool => 
-                        // Only show for AKB user submissions that are not in processing
-                        !empty($record->user_id) && $record->keterangan !== 'Diproses')
+                        // Only show for HRD submissions that are not in processing
+                        !empty($record->hrd_id) && $record->keterangan !== 'Diproses')
                     ->action(function (InformasiLowongan $record): void {
                         $record->update([
                             'keterangan' => 'Diproses',

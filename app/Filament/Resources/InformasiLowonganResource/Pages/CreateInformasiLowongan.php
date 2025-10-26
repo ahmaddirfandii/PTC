@@ -29,21 +29,14 @@ class CreateInformasiLowongan extends CreateRecord
     {
         // Set appropriate fields based on user role
         if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('super_admin')) {
-            // For admin/superadmin users, set admin_id and leave user_id null
+            // For admin/superadmin users, set admin_id and leave hrd_id null
             $data['admin_id'] = Auth::id();
-            $data['user_id'] = null;
+            $data['hrd_id'] = null;
             $data['keterangan'] = 'Diterima';
             $data['status'] = 'aktif'; // Admin-created lowongan are active by default
-        } else {
-            // For AKB users, set user_id and leave admin_id null
-            $data['user_id'] = Auth::id();
-            $data['admin_id'] = null;
-            $data['keterangan'] = 'Diproses'; // Changed from 'Ditolak' to 'Diproses'
-            // Use the status selected by the user, or default to 'ditutup'
-            if (!isset($data['status'])) {
-                $data['status'] = 'ditutup'; // AKB-created lowongan are closed by default until approved
-            }
         }
+        // Note: HRD should not create lowongan through Filament admin panel
+        // They should use the regular HRD interface
         
         return $data;
     }

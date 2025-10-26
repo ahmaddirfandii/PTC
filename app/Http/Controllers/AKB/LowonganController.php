@@ -14,15 +14,23 @@ class LowonganController extends Controller
     public function __construct()
     {
         $this->middleware('auth');
-        $this->middleware('role:user');
     }
 
     public function index()
     {
-        // Fetch job listings created by the current user based on user_id field
-        $lowongans = InformasiLowongan::where('user_id', auth()->id())
-            ->latest()
-            ->paginate(10);
+        $user = auth()->user();
+        
+        // Only HRD can access this
+        if ($user->role === 'hrd') {
+            // For HRD users, fetch lowongan by hrd_id
+            $hrdData = $user->hrdData;
+            $lowongans = InformasiLowongan::where('hrd_id', $hrdData->id)
+                ->latest()
+                ->paginate(10);
+        } else {
+            // Non-HRD users cannot access lowongan management
+            abort(403, 'Unauthorized action.');
+        }
             
         return view('akb.lowongan.index', compact('lowongans'));
     }
@@ -58,11 +66,17 @@ class LowonganController extends Controller
         }
 
         // Set default values for required fields
-        // For AKB users, we don't set admin_id - this should only be set for admin/superadmin users
-        // We'll use user_id instead to track who created the lowongan
-        $validated['user_id'] = auth()->id(); // Store the user ID in user_id field instead
+        $user = auth()->user();
+        
+        // Only HRD can create lowongan
+        if ($user->role === 'hrd') {
+            $validated['hrd_id'] = $user->hrdData->id;
+        } else {
+            abort(403, 'Unauthorized action.');
+        }
+        
         $validated['jenis_lowongan'] = 'dalam_negeri';
-        $validated['keterangan'] = 'Diproses'; // Default keterangan for AKB-submitted lowongan
+        $validated['keterangan'] = 'Diproses'; // Default keterangan for HRD-submitted lowongan
 
         // Create the lowongan
         InformasiLowongan::create($validated);
@@ -75,11 +89,11 @@ class LowonganController extends Controller
     {
         // Find the lowongan by ID
         $lowongan = InformasiLowongan::findOrFail($id);
+        $user = auth()->user();
         
-        // Check if the current user is the owner of the lowongan
-        // For AKB users, we check user_id field
-        if (auth()->id() !== $lowongan->user_id) {
-            return redirect()->route('lowongan.index')
+        // Check if the current user is the owner of the lowongan (HRD only)
+        if ($user->role !== 'hrd' || !$user->hrdData || $user->hrdData->id !== $lowongan->hrd_id) {
+            return redirect()->route('hrd.lowongan.index')
                 ->with('error', 'Anda tidak memiliki izin untuk mengedit lowongan ini.');
         }
         
@@ -90,11 +104,11 @@ class LowonganController extends Controller
     {
         // Find the lowongan by ID
         $lowongan = InformasiLowongan::findOrFail($id);
+        $user = auth()->user();
         
-        // Check if the current user is the owner of the lowongan
-        // For AKB users, we check user_id field
-        if (auth()->id() !== $lowongan->user_id) {
-            return redirect()->route('lowongan.index')
+        // Check if the current user is the owner of the lowongan (HRD only)
+        if ($user->role !== 'hrd' || !$user->hrdData || $user->hrdData->id !== $lowongan->hrd_id) {
+            return redirect()->route('hrd.lowongan.index')
                 ->with('error', 'Anda tidak memiliki izin untuk mengedit lowongan ini.');
         }
 
@@ -124,8 +138,8 @@ class LowonganController extends Controller
             $validated['poster'] = $path;
         }
         
-        // Preserve the user_id when updating
-        $validated['user_id'] = $lowongan->user_id;
+        // Preserve the hrd_id when updating
+        $validated['hrd_id'] = $lowongan->hrd_id;
         
         // If keterangan is not set or if the status has changed, set keterangan to 'Diproses'
         if (!isset($lowongan->keterangan) || $lowongan->status !== $validated['status']) {
@@ -137,7 +151,7 @@ class LowonganController extends Controller
 
         $lowongan->update($validated);
 
-        return redirect()->route('lowongan.index')
+        return redirect()->route('hrd.lowongan.index')
             ->with('success', 'Lowongan berhasil diperbarui');
     }
 

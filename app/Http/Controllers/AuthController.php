@@ -150,7 +150,11 @@ class AuthController extends Controller
         
         // Also assign role using Spatie permission if being used
         if (method_exists($user, 'assignRole')) {
-            $user->assignRole('user');
+            try {
+                $user->assignRole('user');
+            } catch (\Exception $e) {
+                // Role might not exist yet, continue without error
+            }
         }
 
         // Login user setelah registrasi

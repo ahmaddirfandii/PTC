@@ -7,6 +7,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\KuesionerController;
 use App\Http\Controllers\LowonganController;
 use App\Http\Controllers\PengaduanController;
+use App\Http\Controllers\HrdController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Middleware\RedirectIfRoleMismatch;
 
@@ -27,6 +28,12 @@ Route::get('/lowongan/public/{id}', [LowonganController::class, 'show'])->name('
 Route::get('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showForgotPasswordForm'])->name('forgot-password');
 Route::post('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'store'])->name('forgot-password.store');
 
+// HRD Routes (Public - Login & Register)
+Route::get('/hrd/login', [HrdController::class, 'showLoginForm'])->name('hrd.login');
+Route::post('/hrd/login', [HrdController::class, 'login'])->name('hrd.login.authenticate');
+Route::get('/hrd/register', [HrdController::class, 'showRegisterForm'])->name('hrd.register');
+Route::post('/hrd/register', [HrdController::class, 'register'])->name('hrd.register.store');
+
 // API untuk modal lowongan (public)
 Route::get('/api/lowongan/{id}', [LowonganController::class, 'show']);
 
@@ -41,6 +48,8 @@ Route::middleware(['auth'])->group(function () {
             return redirect()->route('kadis.dashboard');
         } elseif (auth()->user()->hasRole('kabid')) {
             return redirect()->route('kabid.dashboard');
+        } elseif (auth()->user()->hasRole('hrd') || auth()->user()->role === 'hrd') {
+            return redirect()->route('hrd.dashboard');
         } else {
             return app()->make(DashboardController::class)->index();
         }
@@ -56,6 +65,20 @@ Route::middleware(['auth', 'role:kadis'])->group(function () {
 // Kabid (Kepala Bidang) routes
 Route::middleware(['auth', 'role:kabid'])->group(function () {
     Route::get('/kabid/dashboard', [DashboardController::class, 'kabid'])->name('kabid.dashboard');
+});
+
+// HRD routes (Authenticated)
+Route::middleware(['auth', 'role:hrd'])->group(function () {
+    Route::get('/hrd/dashboard', [HrdController::class, 'dashboard'])->name('hrd.dashboard');
+    
+    // Lowongan pekerjaan routes for HRD
+    Route::get('/hrd/lowongan', [\App\Http\Controllers\AKB\LowonganController::class, 'index'])->name('hrd.lowongan.index');
+    Route::get('/hrd/lowongan/create', [\App\Http\Controllers\AKB\LowonganController::class, 'create'])->name('hrd.lowongan.create');
+    Route::post('/hrd/lowongan', [\App\Http\Controllers\AKB\LowonganController::class, 'store'])->name('hrd.lowongan.store');
+    Route::get('/hrd/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'show'])->name('hrd.lowongan.show');
+    Route::get('/hrd/lowongan/{id}/edit', [\App\Http\Controllers\AKB\LowonganController::class, 'edit'])->name('hrd.lowongan.edit');
+    Route::put('/hrd/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'update'])->name('hrd.lowongan.update');
+    Route::delete('/hrd/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'destroy'])->name('hrd.lowongan.destroy');
 });
 
 // User routes (AKB, AKTB, BAK)
@@ -78,7 +101,13 @@ Route::middleware(['auth', 'role:user,akb,aktb,bak'])->group(function () {
     // Kuesioner routes
     Route::post('/kuesioner', [KuesionerController::class, 'store'])->name('kuesioner.store');
     
-    // Lowongan pekerjaan routes
+    // Pengaduan routes
+    Route::resource('pengaduan', PengaduanController::class)->only(['index', 'create', 'store', 'show']);
+    Route::get('pengaduan/{id}/download', [PengaduanController::class, 'downloadLampiran'])->name('pengaduan.download');
+});
+
+// Lowongan routes - accessible by HRD only (using /lowongan path for backward compatibility)
+Route::middleware(['auth', 'role:hrd'])->group(function () {
     Route::get('/lowongan', [\App\Http\Controllers\AKB\LowonganController::class, 'index'])->name('lowongan.index');
     Route::get('/lowongan/create', [\App\Http\Controllers\AKB\LowonganController::class, 'create'])->name('lowongan.create');
     Route::post('/lowongan', [\App\Http\Controllers\AKB\LowonganController::class, 'store'])->name('lowongan.store');
@@ -86,10 +115,6 @@ Route::middleware(['auth', 'role:user,akb,aktb,bak'])->group(function () {
     Route::get('/lowongan/{id}/edit', [\App\Http\Controllers\AKB\LowonganController::class, 'edit'])->name('lowongan.edit');
     Route::put('/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'update'])->name('lowongan.update');
     Route::delete('/lowongan/{id}', [\App\Http\Controllers\AKB\LowonganController::class, 'destroy'])->name('lowongan.destroy');
-    
-    // Pengaduan routes
-    Route::resource('pengaduan', PengaduanController::class)->only(['index', 'create', 'store', 'show']);
-    Route::get('pengaduan/{id}/download', [PengaduanController::class, 'downloadLampiran'])->name('pengaduan.download');
 });
 
 // Bidang routes

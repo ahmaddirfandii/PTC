@@ -13,8 +13,8 @@ class LowonganPolicy
      */
     public function viewAny(User $user): bool
     {
-        // Only AKB users can access the lowongan management
-        return $user->hasRole('user');
+        // Only HRD can access the lowongan management
+        return $user->hasRole('hrd');
     }
 
     /**
@@ -22,9 +22,12 @@ class LowonganPolicy
      */
     public function view(User $user, InformasiLowongan $lowongan): bool
     {
-        // AKB users can only view their own lowongan
-        // Using user_id as that's the field used for AKB users
-        return $user->id === $lowongan->user_id && $user->hasRole('user');
+        // HRD users can only view their own lowongan (hrd_id)
+        if ($user->hasRole('hrd')) {
+            return $user->hrdData && $user->hrdData->id === $lowongan->hrd_id;
+        }
+        
+        return false;
     }
 
     /**
@@ -32,8 +35,8 @@ class LowonganPolicy
      */
     public function create(User $user): bool
     {
-        // Only AKB users can create lowongan
-        return $user->hasRole('user');
+        // Only HRD can create lowongan
+        return $user->hasRole('hrd');
     }
 
     /**
@@ -41,17 +44,17 @@ class LowonganPolicy
      */
     public function update(User $user, InformasiLowongan $lowongan): bool
     {
-        // AKB users can only update their own lowongan
-        if ($user->hasRole('user')) {
-            return $user->id === $lowongan->user_id;
+        // HRD users can only update their own lowongan
+        if ($user->hasRole('hrd')) {
+            return $user->hrdData && $user->hrdData->id === $lowongan->hrd_id;
         }
         
         // Admin/super_admin can update any lowongan
-        // For AKB user submissions, they can only update status and keterangan fields
+        // For HRD submissions, they can only update status and keterangan fields
         // This is handled in the Filament EditInformasiLowongan page
         if ($user->hasRole('admin') || $user->hasRole('super_admin')) {
-            // Admin can only edit their own lowongan (admin_id) or approve/reject AKB user lowongan (user_id)
-            return $user->id === $lowongan->admin_id || !empty($lowongan->user_id);
+            // Admin can only edit their own lowongan (admin_id) or approve/reject HRD lowongan (hrd_id)
+            return $user->id === $lowongan->admin_id || !empty($lowongan->hrd_id);
         }
         
         return false;
@@ -62,15 +65,15 @@ class LowonganPolicy
      */
     public function delete(User $user, InformasiLowongan $lowongan): bool
     {
-        // AKB users can only delete their own lowongan
-        if ($user->hasRole('user')) {
-            return $user->id === $lowongan->user_id;
+        // HRD users can only delete their own lowongan
+        if ($user->hasRole('hrd')) {
+            return $user->hrdData && $user->hrdData->id === $lowongan->hrd_id;
         }
         
         // Admin/super_admin can delete any lowongan
         if ($user->hasRole('admin') || $user->hasRole('super_admin')) {
-            // Admin can only delete their own lowongan (admin_id) or AKB user lowongan (user_id)
-            return $user->id === $lowongan->admin_id || !empty($lowongan->user_id);
+            // Admin can only delete their own lowongan (admin_id) or HRD lowongan (hrd_id)
+            return $user->id === $lowongan->admin_id || !empty($lowongan->hrd_id);
         }
         
         return false;

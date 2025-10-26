@@ -24,12 +24,12 @@ class ListInformasiLowongans extends ListRecords
     {
         return [
             'admin' => Tab::make('Lowongan Admin/Superadmin')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('admin_id')->whereNull('user_id'))
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('admin_id')->whereNull('hrd_id'))
                 ->icon('heroicon-o-user-circle'),
-            'user' => Tab::make('Lowongan User')
-                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('user_id'))
-                ->icon('heroicon-o-users')
-                ->badge(InformasiLowongan::whereNotNull('user_id')->count()),
+            'hrd' => Tab::make('Lowongan HRD')
+                ->modifyQueryUsing(fn (Builder $query) => $query->whereNotNull('hrd_id'))
+                ->icon('heroicon-o-building-office')
+                ->badge(InformasiLowongan::whereNotNull('hrd_id')->count()),
         ];
     }
 }

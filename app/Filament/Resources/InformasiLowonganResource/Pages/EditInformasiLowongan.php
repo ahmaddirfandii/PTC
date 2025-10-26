@@ -28,19 +28,30 @@ class EditInformasiLowongan extends EditRecord
         // Store the original data for comparison later
         $this->originalData = $data;
         
+        // Check if the current user is an admin/super_admin and the record belongs to HRD
+        $isAdmin = Auth::user()->hasRole('admin') || Auth::user()->hasRole('super_admin');
+        $record = $this->getRecord();
+        // Check if this is an HRD submission (has hrd_id)
+        $isHrdLowongan = !empty($record->hrd_id);
+        
+        if ($isAdmin && $isHrdLowongan) {
+            // Admin can only update status and keterangan fields for HRD lowongan
+            // We'll handle this in the form() method by making other fields disabled
+        }
+        
         // We'll show notifications in the mount method to avoid duplicates
         return $data;
     }
     
     protected function handleRecordUpdate(Model $record, array $data): Model
     {
-        // Check if the current user is an admin/super_admin and the record belongs to an AKB user
+        // Check if the current user is an admin/super_admin and the record belongs to HRD
         $isAdmin = Auth::user()->hasRole('admin') || Auth::user()->hasRole('super_admin');
-        // Check if this is an AKB user submission (has user_id)
-        $isAkbLowongan = !empty($record->user_id);
+        // Check if this is an HRD submission (has hrd_id)
+        $isHrdLowongan = !empty($record->hrd_id);
         
-        if ($isAdmin && $isAkbLowongan) {
-            // Admin can only update status and keterangan fields for AKB user lowongan
+        if ($isAdmin && $isHrdLowongan) {
+            // Admin can only update status and keterangan fields for HRD lowongan
             $allowedFields = ['status', 'keterangan'];
             $filteredData = [];
             
@@ -74,17 +85,17 @@ class EditInformasiLowongan extends EditRecord
     {
         parent::mount($record);
         
-        // Check if the current user is an admin/super_admin and the record belongs to an AKB user
+        // Check if the current user is an admin/super_admin and the record belongs to HRD
         $record = $this->getRecord();
         $isAdmin = Auth::user()->hasRole('admin') || Auth::user()->hasRole('super_admin');
-        // Check if this is an AKB user submission (has user_id)
-        $isAkbLowongan = !empty($record->user_id);
+        // Check if this is an HRD submission (has hrd_id)
+        $isHrdLowongan = !empty($record->hrd_id);
         
-        if ($isAdmin && $isAkbLowongan) {
+        if ($isAdmin && $isHrdLowongan) {
             // Add a notification about restricted editing
             Notification::make()
                 ->title('Perhatian: Mode Edit Terbatas')
-                ->body('Sebagai admin, Anda hanya dapat mengubah status dan keterangan untuk lowongan yang dibuat oleh pengguna AKB.')
+                ->body('Sebagai admin, Anda hanya dapat mengubah status dan keterangan untuk lowongan yang dibuat oleh HRD.')
                 ->warning()
                 ->persistent()
                 ->send();

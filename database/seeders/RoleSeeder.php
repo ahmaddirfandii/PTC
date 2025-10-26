@@ -13,9 +13,12 @@ class RoleSeeder extends Seeder
     public function run()
     {
         // Create roles
-        Role::create(['name' => 'super_admin']);
-        Role::create(['name' => 'admin']);
-        Role::create(['name' => 'user']);
+        Role::firstOrCreate(['name' => 'super_admin']);
+        Role::firstOrCreate(['name' => 'admin']);
+        Role::firstOrCreate(['name' => 'user']);
+        Role::firstOrCreate(['name' => 'kadis']);
+        Role::firstOrCreate(['name' => 'kabid']);
+        Role::firstOrCreate(['name' => 'hrd']);
 
         // Create permissions
         $permissions = [

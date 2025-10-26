@@ -67,6 +67,22 @@ class User extends Authenticatable
     {
         return $this->hasMany(InformasiLowongan::class);
     }
+    
+    /**
+     * Get informasi lowongan for this user based on their role
+     * For HRD users, returns lowongan based on hrd_id
+     * For regular users, returns lowongan based on user_id
+     *
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function getLowongansAttribute()
+    {
+        if ($this->role === 'hrd' && $this->hrdData) {
+            return InformasiLowongan::where('hrd_id', $this->hrdData->id)->get();
+        }
+        
+        return $this->informasiLowongans;
+    }
 
     /**
      * Get the user's role with a default value.
@@ -96,8 +112,14 @@ class User extends Authenticatable
         parent::boot();
 
         static::created(function ($user) {
-            // Assign default 'user' role to new registrations
-            $user->assignRole('user');
+            // Assign default 'user' role to new registrations (only if role is 'user')
+            if ($user->role === 'user' && method_exists($user, 'assignRole')) {
+                try {
+                    $user->assignRole('user');
+                } catch (\Exception $e) {
+                    // Role might not exist yet, skip
+                }
+            }
             
             // Only log activity if there's an authenticated user (skip during registration)
             if (auth()->check()) {
@@ -175,6 +197,11 @@ class User extends Authenticatable
     public function adminData()
     {
         return $this->hasOne(Admin::class);
+    }
+
+    public function hrdData()
+    {
+        return $this->hasOne(Hrd::class);
     }
 
     // Add relationships from SuperAdmin and Admin models
